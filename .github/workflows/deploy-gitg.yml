@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'GITG/**'
+      - 'side-hinge/**'
       - '.github/workflows/deploy-gitg.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +28,8 @@ jobs:
         working-directory: GITG
       - run: npm test && npm run typecheck && npm run build
         working-directory: GITG
+      - name: Include side-hinge prototype
+        run: install -Dm644 side-hinge/index.html GITG/dist/side-hinge/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
