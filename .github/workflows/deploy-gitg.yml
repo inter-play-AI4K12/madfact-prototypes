@@ -5,6 +5,7 @@ on:
     paths:
       - 'GITG/**'
       - 'side-hinge/**'
+      - 'center-pivot/**'
       - '.github/workflows/deploy-gitg.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +31,8 @@ jobs:
         working-directory: GITG
       - name: Include side-hinge prototype
         run: install -Dm644 side-hinge/index.html GITG/dist/side-hinge/index.html
+      - name: Include center-pivot prototype
+        run: install -Dm644 center-pivot/index.html GITG/dist/center-pivot/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
