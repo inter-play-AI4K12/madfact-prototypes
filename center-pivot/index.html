@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MadFACT | Center Pivot</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a22}body{font-family:system-ui,sans-serif}.stage{position:relative;width:100%;height:100%;background:radial-gradient(ellipse at 35% 0%,#263e4a 0%,#101a22 65%)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.slider-wrap{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,78vw);padding:11px 15px;border:1px solid #50687588;border-radius:18px;background:#0b151dcc;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}input[type=range]{display:block;width:100%;margin:0;appearance:none;-webkit-appearance:none;height:24px;background:transparent;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:10px;background:linear-gradient(90deg,#85cddd,#dce8ec 50%,#85cddd)}input[type=range]::-moz-range-track{height:5px;border-radius:10px;background:linear-gradient(90deg,#85cddd,#dce8ec 50%,#85cddd)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#e9f4f7;border:2px solid #527584;box-shadow:0 2px 8px #0008}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#e9f4f7;border:2px solid #527584;box-shadow:0 2px 8px #0008}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="scene"></canvas>
+  <div class="slider-wrap"><input id="tilt" type="range" min="-60" max="60" step="1" value="0" aria-label="Platform tilt"></div>
+</div>
+<script>
+(()=>{
+  const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),slider=document.getElementById('tilt');
+  const D=Math.PI/180;
+  const G={hingeZ:240,servo:[25,-30,75],attachX:40,attachY:-30,attachZ:-23,horn:40,rod:150};
+  const cam={yaw:-1.05,pitch:.25,distance:750,target:[0,0,143]};
+  let tilt=0,drag=false,px=0,py=0,faces=[],lines=[];
+  const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1));
+  function tray(p){const a=tilt*D,c=Math.cos(a),s=Math.sin(a),[x,y,z]=p;return [x*c+z*s,y,G.hingeZ-x*s+z*c]}
+  function basis(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),pos=[cam.target[0]+cam.distance*cp*cy,cam.target[1]+cam.distance*cp*sy,cam.target[2]+cam.distance*sp],f=unit(sub(cam.target,pos)),r=unit(cross(f,[0,0,1])),u=unit(cross(r,f));return {pos,f,r,u}}
+  function project(p){const b=basis(),rel=sub(p,b.pos),z=dot(rel,b.f);if(z<=2)return null;const r=canvas.getBoundingClientRect(),s=Math.min(r.width,r.height)*1.28/z;return {x:r.width/2+dot(rel,b.r)*s,y:r.height/2-dot(rel,b.u)*s,z,s}}
+  function color(hex,f){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return `rgb(${Math.min(255,r*f|0)},${Math.min(255,g*f|0)},${Math.min(255,b*f|0)})`}
+  function face(points,c,alpha=1,shade=1){const p=points.map(project);if(p.some(x=>!x))return;faces.push({p,c:color(c,shade),alpha,z:p.reduce((s,x)=>s+x.z,0)/p.length})}
+  function box(center,size,c,tf=null,alpha=1){const [sx,sy,sz]=size,[x,y,z]=center,raw=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],v=raw.map(q=>{const p=[x+q[0]*sx/2,y+q[1]*sy/2,z+q[2]*sz/2];return tf?tf(p):p}),sides=[[[0,1,2,3],.62],[[4,7,6,5],1.16],[[0,4,5,1],.86],[[1,5,6,2],.96],[[2,6,7,3],.75],[[3,7,4,0],.9]];for(const [ix,k] of sides)face(ix.map(i=>v[i]),c,alpha,k)}
+  function cylinder(a,b,r,c,n=12){const axis=unit(sub(b,a)),helper=Math.abs(axis[2])<.88?[0,0,1]:[0,1,0],u=unit(cross(axis,helper)),v=unit(cross(axis,u)),ra=[],rb=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n,o=add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r));ra.push(add(a,o));rb.push(add(b,o))}for(let i=0;i<n;i++){const j=(i+1)%n;face([ra[i],ra[j],rb[j],rb[i]],c,1,.8+(i%3)*.08)}face(ra.slice().reverse(),c,1,.7);face(rb,c,1,1.1)}
+  function sphere(p,r,c,n=9){const top=[p[0],p[1],p[2]+r],bottom=[p[0],p[1],p[2]-r],ring=[];for(let i=0;i<n;i++){const a=i*2*Math.PI/n;ring.push([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a),p[2]])}for(let i=0;i<n;i++){const j=(i+1)%n;face([top,ring[i],ring[j]],c,1,.95);face([bottom,ring[j],ring[i]],c,1,.66)}}
+  function line(a,b,c,w=2){lines.push({a,b,c,w})}
+  function linkage(){
+    const servo=G.servo;
+    const upper=tray([G.attachX,G.attachY,G.attachZ]);
+    const [dx,dy,dz]=sub(upper,servo);
+    const distance=Math.hypot(dx,dz);
+    const projectedRodSquared=G.rod**2-dy**2;
+    const along=(G.horn**2-projectedRodSquared+distance**2)/(2*distance);
+    const heightSquared=G.horn**2-along**2;
+    if(!distance||projectedRodSquared<0||heightSquared<0)return null;
+
+    // Keep the same circle intersection throughout the slider's travel.
+    const height=Math.sqrt(heightSquared);
+    const horn=add(servo,[(along*dx-height*dz)/distance,0,(along*dz+height*dx)/distance]);
+    return {servo,horn,upper};
+  }
+  function buildBase(under){
+    box([0,0,0],[500,360,18],'#967d61',null,under?.10:1);
+    for(const y of [-145,145]){
+      box([0,y,16],[112,42,14],'#536c77');
+      box([0,y,124],[32,25,230],'#a98e6d');
+      box([0,y,G.hingeZ],[38,25,38],'#657e89');
+    }
+    cylinder([0,-161,G.hingeZ],[0,161,G.hingeZ],6,'#d8e0e4',16);
+    box([25,4,21],[76,62,24],'#536c77');
+    box([25,4,41],[32,32,24],'#9b8060');
+    box([25,2,65],[45,44,38],'#35434b');
+    box([25,-20,75],[24,3,18],'#c64e65');
+    cylinder(G.servo,[25,-20,75],5,'#aeb9c0');
+  }
+  function buildTablet(){
+    box([0,0,16],[360,250,22],'#607988',tray);
+    box([0,0,32],[315,220,8],'#253944',tray);
+    box([0,0,36.5],[307,212,1.4],'#1b303a',tray);
+    for(let i=0;i<=5;i++){
+      const x=-137.5+i*55,y=-92+i*36.8;
+      line(tray([x,-92,37.4]),tray([x,92,37.4]),'#668b99',1);
+      line(tray([-137.5,y,37.4]),tray([137.5,y,37.4]),'#668b99',1);
+    }
+    for(const y of [-115,115]){
+      box([0,y,3],[30,18,20],'#aeb9c0',tray);
+      cylinder(tray([0,y-10,0]),tray([0,y+10,0]),10,'#c2cbd0',14);
+    }
+    box([G.attachX,G.attachY,-7],[18,17,26],'#c49b68',tray);
+  }
+  function buildLink(){const l=linkage();if(!l)return;cylinder(l.servo,l.horn,7.5,'#d45d72',12);sphere(l.servo,8,'#e6e9eb',10);sphere(l.horn,8,'#d9e0e4',10);cylinder(l.horn,l.upper,5.2,'#c7d0d5',12);cylinder(add(l.horn,[0,-5,0]),add(l.horn,[0,5,0]),9,'#7e8f98',10);cylinder(add(l.upper,[0,-5,0]),add(l.upper,[0,5,0]),9,'#d4a66f',10);sphere(l.upper,7,'#e4bb83',10)}
+  function draw(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;ctx.clearRect(0,0,r.width,r.height);const grad=ctx.createLinearGradient(0,0,0,r.height);grad.addColorStop(0,'#213946');grad.addColorStop(1,'#111c24');ctx.fillStyle=grad;ctx.fillRect(0,0,r.width,r.height);faces=[];lines=[];const under=cam.pitch<-.12;buildBase(under);buildTablet();buildLink();faces.sort((a,b)=>b.z-a.z);for(const f of faces){ctx.save();ctx.globalAlpha=f.alpha;ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=f.c;ctx.fill();ctx.strokeStyle='rgba(7,17,23,.62)';ctx.lineWidth=.85;ctx.stroke();ctx.restore()}for(const l of lines){const a=project(l.a),b=project(l.b);if(!a||!b)continue;ctx.strokeStyle=l.c;ctx.lineWidth=l.w;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+  slider.addEventListener('input',()=>{tilt=Number(slider.value);draw()});
+  canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-px,dy=e.clientY-py;cam.yaw+=dx*.007;cam.pitch=Math.max(-1.25,Math.min(1.18,cam.pitch+dy*.006));px=e.clientX;py=e.clientY;draw()});
+  canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();cam.distance=Math.max(620,Math.min(1650,cam.distance+e.deltaY*.85));draw()},{passive:false});
+  window.addEventListener('resize',resize);resize();draw();
+})();
+</script>
+</body>
+</html>
