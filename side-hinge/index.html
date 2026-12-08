@@ -17,7 +17,7 @@
 (()=>{
   const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),slider=document.getElementById('tilt');
   const D=Math.PI/180;
-  const G={hingeX:0,hingeZ:420,pedestalWidth:190,servo:[100,220,400],attachX:-180,attachY:120,attachZ:-14,horn:75,rod:270,lateral:100};
+  const G={hingeX:0,hingeZ:420,pedestalWidth:190,servo:[100,189,390],attachX:-180,attachY:120,attachZ:-34,horn:75,rod:270};
   const cam={yaw:.72,pitch:.31,distance:1040,target:[-75,55,315]};
   let tilt=0,drag=false,px=0,py=0,faces=[],lines=[];
   const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>mul(a,1/(len(a)||1));
@@ -30,7 +30,21 @@
   function cylinder(a,b,r,c,n=12){const axis=unit(sub(b,a)),helper=Math.abs(axis[2])<.88?[0,0,1]:[0,1,0],u=unit(cross(axis,helper)),v=unit(cross(axis,u)),ra=[],rb=[];for(let i=0;i<n;i++){const t=i*2*Math.PI/n,o=add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r));ra.push(add(a,o));rb.push(add(b,o))}for(let i=0;i<n;i++){const j=(i+1)%n;face([ra[i],ra[j],rb[j],rb[i]],c,1,.8+(i%3)*.08)}face(ra.slice().reverse(),c,1,.7);face(rb,c,1,1.1)}
   function sphere(p,r,c,n=9){const top=[p[0],p[1],p[2]+r],bottom=[p[0],p[1],p[2]-r],ring=[];for(let i=0;i<n;i++){const a=i*2*Math.PI/n;ring.push([p[0]+r*Math.cos(a),p[1]+r*Math.sin(a),p[2]])}for(let i=0;i<n;i++){const j=(i+1)%n;face([top,ring[i],ring[j]],c,1,.95);face([bottom,ring[j],ring[i]],c,1,.66)}}
   function line(a,b,c,w=2){lines.push({a,b,c,w})}
-  function linkage(){const a=tilt*D,upper=[G.attachX*Math.cos(a)+G.attachZ*Math.sin(a),G.attachY,G.hingeZ-G.attachX*Math.sin(a)+G.attachZ*Math.cos(a)],s=G.servo,dx=upper[0]-s[0],dz=upper[2]-s[2],projected=Math.sqrt(G.rod*G.rod-G.lateral*G.lateral),d=Math.hypot(dx,dz),along=(G.horn*G.horn-projected*projected+d*d)/(2*d),h2=G.horn*G.horn-along*along;if(h2<0)return null;const h=Math.sqrt(h2),ux=dx/d,uz=dz/d,bx=s[0]+along*ux,bz=s[2]+along*uz,options=[[bx-uz*h,bz+ux*h],[bx+uz*h,bz-ux*h]],target=110*D;const pick=options.sort((p,q)=>{const ap=Math.atan2(p[1]-s[2],p[0]-s[0]),aq=Math.atan2(q[1]-s[2],q[0]-s[0]);return Math.abs(Math.atan2(Math.sin(ap-target),Math.cos(ap-target)))-Math.abs(Math.atan2(Math.sin(aq-target),Math.cos(aq-target)))})[0];return {servo:s,horn:[pick[0],s[1],pick[1]],upper}}
+  function linkage(){
+    const servo=G.servo;
+    const upper=tray([G.attachX,G.attachY,G.attachZ]);
+    const [dx,dy,dz]=sub(upper,servo);
+    const distance=Math.hypot(dx,dz);
+    const projectedRodSquared=G.rod**2-dy**2;
+    const along=(G.horn**2-projectedRodSquared+distance**2)/(2*distance);
+    const heightSquared=G.horn**2-along**2;
+    if(!distance||projectedRodSquared<0||heightSquared<0)return null;
+
+    // Keep the same circle intersection throughout the slider's travel.
+    const height=Math.sqrt(heightSquared);
+    const horn=add(servo,[(along*dx-height*dz)/distance,0,(along*dz+height*dx)/distance]);
+    return {servo,horn,upper};
+  }
   function buildBase(under){
     // The floor is the only translucent component when viewed from below.
     box([-50,30,0],[700,600,18],'#967d61',null,under?.10:1);
@@ -43,7 +57,8 @@
     box([100,300,190],[22,44,340],'#9b8060');
     box([100,270,365],[90,60,14],'#657e89');
     box([100,220,382],[68,42,38],'#35434b');
-    box([100,220,400],[54,36,3],'#c64e65');
+    box([100,198,390],[38,3,20],'#c64e65');
+    cylinder(G.servo,[100,198,390],5,'#aeb9c0');
   }
   function buildTablet(){
     box([-180,0,0],[360,250,22],'#607988',tray);
@@ -53,8 +68,8 @@
     const x0=-317.5,x1=-42.5,y0=-92,y1=92,z=21.4;
     for(let i=0;i<=5;i++){const x=x0+(x1-x0)*i/5;line(tray([x,y0,z]),tray([x,y1,z]),'#668b99',1)}
     for(let j=0;j<=5;j++){const y=y0+(y1-y0)*j/5;line(tray([x0,y,z]),tray([x1,y,z]),'#668b99',1)}
-    box([G.attachX,G.attachY,G.attachZ-8],[42,28,22],'#c49b68',tray);
-    box([G.attachX,G.attachY,G.attachZ-20],[24,18,8],'#e0b77e',tray);
+    box([G.attachX,G.attachY,G.attachZ+12],[42,28,22],'#c49b68',tray);
+    box([G.attachX,G.attachY,G.attachZ+4],[24,18,8],'#e0b77e',tray);
   }
   function buildHinges(){
     for(const y of [-64,64]){
