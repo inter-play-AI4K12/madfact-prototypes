@@ -32,7 +32,11 @@ jobs:
       - name: Include side-hinge prototype
         run: install -Dm644 side-hinge/index.html GITG/dist/side-hinge/index.html
       - name: Include center-pivot prototype
-        run: install -Dm644 center-pivot/index.html GITG/dist/center-pivot/index.html
+        working-directory: center-pivot
+        run: |
+          npm ci
+          npm run build
+          cp -R dist ../GITG/dist/center-pivot
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
