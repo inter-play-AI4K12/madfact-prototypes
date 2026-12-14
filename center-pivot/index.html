@@ -14,7 +14,7 @@
         color: #eef4f5;
         font: 14px system-ui;
         display: grid;
-        grid-template-columns: 1fr 310px;
+        grid-template-columns: minmax(0, 1fr) clamp(396px, 38vw, 490px);
         height: 100dvh;
       }
       main {
@@ -123,7 +123,7 @@
         font-size: 12px;
         color: #97acbb;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 850px) {
         body {
           grid-template-columns: 1fr;
           grid-template-rows: 58dvh 42dvh;
@@ -160,6 +160,120 @@
           padding-top: 8px;
         }
       }
+
+      aside {
+        padding: 18px;
+        scrollbar-width: thin;
+      }
+      h1 {
+        margin-bottom: 4px;
+      }
+      .intro {
+        margin: 0 0 12px;
+        font-size: 13px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      th {
+        font-size: 12px;
+        color: #95e1d5;
+        text-align: left;
+        padding: 6px 4px;
+      }
+      td {
+        padding: 7px 4px;
+        border-top: 1px solid #ffffff1c;
+        cursor: pointer;
+      }
+      td:last-child {
+        color: #c8d6df;
+      }
+      tr:has([aria-pressed="true"]) {
+        background: #25454d;
+        box-shadow: inset 3px 0 #95e1d5;
+      }
+      tbody tr:hover {
+        background: #213946;
+      }
+      td button {
+        padding: 0;
+        text-align: left;
+      }
+      .photo {
+        display: block;
+        background: white;
+        cursor: zoom-in;
+        overflow: hidden;
+      }
+      .photo img {
+        width: 64px;
+        height: 64px;
+        display: block;
+        object-fit: contain;
+        background: white;
+      }
+      .part {
+        font-weight: 650;
+        min-width: 105px;
+        padding: 4px;
+      }
+      .part span {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        margin-top: 4px;
+      }
+      h2 {
+        font-size: 14px;
+        color: #95e1d5;
+        margin-bottom: 3px;
+      }
+      dialog {
+        border: 1px solid #476576;
+        border-radius: 14px;
+        color: white;
+        background: #14232f;
+        width: min(342px, 94vw);
+        padding: 18px;
+      }
+      dialog::backdrop {
+        background: #06121bc9;
+      }
+      dialog img {
+        display: block;
+        background: white;
+        border-radius: 8px;
+        width: 100%;
+        margin: 6px 0 16px;
+      }
+      dialog form {
+        text-align: right;
+      }
+      @media (max-width: 850px) {
+        body {
+          grid-template-rows: 48dvh 52dvh;
+        }
+        aside {
+          padding: 12px;
+        }
+        table {
+          font-size: 12px;
+        }
+        .photo img {
+          width: 52px;
+          height: 52px;
+        }
+        .part {
+          min-width: 76px;
+        }
+        td {
+          padding: 6px 3px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -183,7 +297,28 @@
     <aside>
       <small>MADFACT</small>
       <h1>Center pivot</h1>
+      <p class="intro">
+        Galaxy Tab S4 · SM-T830 · Without case<br> Select a part to locate it in 3D. Tap a photo to enlarge it.
+      </p>
+      <table aria-label="Purchased center-pivot parts">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Part · Qty used</th>
+            <th>How it connects</th>
+          </tr>
+        </thead>
+        <tbody id="guide"></tbody>
+      </table>
+      <h2>Other assembly parts</h2>
       <div id="parts"></div>
+      <dialog>
+        <form method="dialog">
+          <button aria-label="Close photo">Close ×</button>
+        </form>
+        <img alt="" /><strong></strong>
+        <p></p>
+      </dialog>
       <div id="detail" aria-live="polite"></div>
       <p id="hint">
         Drag to orbit · Scroll or pinch to zoom<br />Right-drag to pan · Select

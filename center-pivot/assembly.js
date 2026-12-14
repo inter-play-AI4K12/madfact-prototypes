@@ -66,7 +66,7 @@ const parts = [
     "Tray & tabs",
     1,
     "Proposed fabrication",
-    "The 360 × 250 mm tray has two vertical tabs with shaft clearance slots. Confirm tablet dimensions and add restraints before powered testing.",
+    "The 360 × 250 mm tray has two vertical tabs with shaft clearance slots. The bare Galaxy Tab S4 (SM-T830) measures 249.3 × 164.3 × 7.1 mm and weighs 482 g. Allow for a case and add restraints before powered testing.",
   ],
   [
     "Base & uprights",
@@ -174,10 +174,11 @@ for (const sign of [-1, 1]) {
   box(g, dark, 0, 9.5, 0, 1, 7, 13.2);
 }
 box(tray, 0x507381, 0, 26, 0, 360, 12, 250);
-box(tray, black, 0, 37, 0, 315, 10, 220);
+// Samsung Galaxy Tab S4 (SM-T830), landscape without a case.
+box(tray, black, 0, 35.55, 0, 249.3, 7.1, 164.3);
 for (let i = -2; i <= 2; i++)
   for (let j = -2; j <= 2; j++)
-    box(tray, 0x285363, 54 * i, 42.4, 37 * j, 52, 0.8, 35);
+    box(tray, 0x285363, 45 * i, 39.15, 28 * j, 43.5, 0.1, 26.5);
 box(bracket, steel, 40, 19, 12, 18, 2, 40);
 box(bracket, steel, 40, 0, 31, 18, 40, 2);
 for (const y of [8, -14]) disk(bracket, dark, 40, y, 32, 2.5, 1);
@@ -300,9 +301,10 @@ function highlight(index) {
       m.material.depthWrite = !faded;
       m.material.emissive.set(i === index ? 0x316859 : 0);
     });
-    list.children[i].setAttribute("aria-pressed", i === index);
+    partButtons[i].setAttribute("aria-pressed", i === index);
   });
-  const [title, note] = index < 0 ? views[mode].slice(3) : parts[index].slice(2);
+  const [title, note] =
+    index < 0 ? views[mode].slice(3) : parts[index].slice(2);
   detail.innerHTML =
     "<strong>" +
     title +
@@ -325,14 +327,84 @@ function setView(i) {
   pose();
   highlight(-1);
 }
-parts.forEach(([label, count], i) => {
-  const b = document.createElement("button");
-  b.innerHTML = label + "<span>× " + count + "</span>";
-  b.onclick = () => {
+const connections = [
+  [
+    "shaft",
+    "12 × 350 mm",
+    "Slide through the two tray clamps and both pillow blocks.",
+  ],
+  [
+    "bearings",
+    "KP001",
+    "Bolt to the fixed uprights. The axle turns inside the bearings.",
+  ],
+  [
+    "collars",
+    "12 mm bore",
+    "Clamp onto the axle just outside each pillow block.",
+  ],
+  [
+    "clamps",
+    "SHF12",
+    "Bolt to the vertical tray tabs, then clamp around the axle.",
+  ],
+  [
+    "bracket",
+    "40 × 40 mm",
+    "Fasten under the tray. Bolt the upper ball end to the hanging leg.",
+  ],
+  [
+    "ends",
+    "M4",
+    "Thread onto the rod. Bolt one to the L-bracket and one to the servo horn.",
+  ],
+  [
+    "rod",
+    "M4 × 150 mm",
+    "Join the two ball ends. Measure the assembled length before cutting.",
+  ],
+];
+const dialog = document.querySelector("dialog");
+const guide = document.querySelector("#guide");
+const partButtons = parts.map(([label, count, product, note], i) => {
+  const button = document.createElement("button");
+  button.innerHTML = label + " × " + count;
+  button.onclick = () => {
     if (!groups[i].visible) setView(0);
     highlight(selected === i ? -1 : i);
   };
-  list.append(b);
+  if (!connections[i]) {
+    list.append(button);
+    return button;
+  }
+  const [photo, size, connection] = connections[i];
+  const row = guide.insertRow();
+  const zoom = document.createElement("button");
+  zoom.className = "photo";
+  zoom.setAttribute("aria-label", "Enlarge " + label + " photo");
+  const img = new Image();
+  img.src = "./photos/" + photo + ".png";
+  img.alt = product;
+  zoom.append(img);
+  zoom.onclick = () => {
+    const preview = dialog.querySelector("img");
+    preview.src = img.src;
+    preview.alt = product;
+    dialog.querySelector("strong").textContent = label + " · " + product;
+    dialog.querySelector("p").textContent = note;
+    dialog.showModal();
+  };
+  row.insertCell().append(zoom);
+  button.className = "part";
+  const spec = document.createElement("span");
+  spec.textContent = size;
+  button.append(spec);
+  row.insertCell().append(button);
+  row.insertCell().textContent = connection;
+  row.onclick = (event) => {
+    if (!event.target.closest("button")) button.click();
+  };
+  return button;
 });
 document
   .querySelectorAll("nav button")
