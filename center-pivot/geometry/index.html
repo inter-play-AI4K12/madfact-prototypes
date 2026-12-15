@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>MadFACT · R2</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101b25;color:#edf5fa;font:15px/1.55 system-ui;max-width:1150px;padding:20px}body:lang(fa){font-family:Tahoma,Arial;line-height:1.85}header,nav,label,.row{display:flex;align-items:center;gap:10px;justify-content:space-between}nav{flex-wrap:wrap}a,b,small{color:#95e1d5}a{text-underline-offset:4px}button,input{font:inherit;color:inherit;border:1px solid #537483;background:#10212d;border-radius:8px;padding:6px 12px;direction:ltr}button{cursor:pointer}button:hover{border-color:#95e1d5}button#lang{background:#95e1d5;color:#132738;font-weight:bold}main{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}section{background:#182c3a;border-radius:16px;padding:20px;margin:12px 0}h1,h2,p{margin:6px 0 12px}h1{font-size:26px}h2{font-size:19px}svg{display:block;width:100%;height:470px;direction:ltr}input[type=number]{width:84px}label,.row{padding:7px 0;border-bottom:1px solid #ffffff17}input[type=range]{width:100%;accent-color:#91e2d3;padding:0}output{color:#ffb268;font-size:22px}bdi{white-space:nowrap;color:#95e1d5;font-weight:bold}#files a{direction:ltr;display:inline-block}#files .row{justify-content:flex-start;flex-wrap:wrap}#files a{min-width:165px}#paper{display:none}summary{cursor:pointer;color:#95e1d5}#note{color:#ffc88c;font-size:14px}
+@media(max-width:760px){body{padding:10px}main{display:block}svg{height:340px}section{padding:14px}h1{font-size:22px}header{flex-wrap:wrap}}
+@page{size:A4;margin:0}
+@media print{body{padding:0;background:white;color:#142d41;font-size:10pt}#app{display:none}#paper{display:block}article{padding:12mm 14mm;height:296mm;break-after:page}article:last-child{break-after:auto;padding:0;position:relative}b,bdi,small{color:#08756c}.row{border-color:#c7dbdd;padding:1.2mm 0}h2{margin-top:5mm;color:#08756c}article svg{height:297mm;width:210mm;position:absolute;top:0;left:0}article p{margin:2mm 0}}
+</style>
+<div id=app>
+<header><b dir=ltr>MADFACT / R2</b><nav><a href="../" id=back></a><a href="#files" id=jump></a><button id=lang></button></nav></header>
+<main><section><h1 id=title></h1><small id=sub></small><svg id=view viewBox="-180 -165 360 450"></svg>
+<nav><button id=reset></button><output dir=ltr id=deg></output><span id=tilt></span></nav>
+<input id=angle type=range min=-60 max=60 value=0 aria-label="Tilt">
+</section><section><h2 id=measure></h2><div id=fields></div><h2 id=result></h2><div id=values></div><p id=note></p><details open><summary id=key></summary><div id=legend></div></details></section></main>
+<section id=files><h2 id=fileTitle></h2><div id=list></div><p id=printNote></p></section></div><div id=paper></div>
+<script>
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s
+let fa=location.hash==='#fa'
+const tr=(en,ir)=>fa?ir:en,fmt=v=>+v.toFixed(2),tag=s=>'<bdi>'+s+'</bdi>',row=(s,v)=>'<div class="row"><span>'+s+'</span>'+tag(v)+'</div>'
+const dims=()=>[
+['DC',30,tr('Horn radius','شعاع دسته‌ی سروو')],
+['BC',175,tr('Rod including ball ends','میله با دو مفصل')],
+['AF',233,tr('Axle above base','ارتفاع شفت از کف')],
+['BE',30,tr('Drop below tray at level','افت از زیر سینی در حالت تراز')]]
+const points=()=>tr('A · Axle center   /   B · Upper ball   /   C · Lower ball   /   D · Servo output center   /   E · Tray underside above B at level   /   F · Base directly below D.','A مرکز شفت، B مفصل بالا، C مفصل پایین، D مرکز محور خروجی سروو، E زیر سینی بالای B در حالت تراز و F روی کف زیر D است.')
+const files=()=>[
+['Pivot-EN.pdf',tr('English shop plan and full-size side view','نقشه‌ی انگلیسی کارگاه و نمای جانبی با مقیاس واقعی')],
+['Pivot-FA.pdf',tr('Persian version of the same plan','نسخه‌ی فارسی همان نقشه')],
+['ply-18mm.dxf',tr('18 mm plywood outlines for base, four upright layers and motor mount blank','برش تخته‌ی ۱۸ میلی‌متری برای کف، چهار لایه‌ی پایه و قطعه‌ی خام نصب سروو')],
+['ply-9mm.dxf',tr('9 mm plywood outline for the tray only','برش تخته‌ی ۹ میلی‌متری فقط برای سینی')],
+['Guide.txt',tr('Bilingual file guide and pre-drilling checklist','راهنمای دوزبانه و بررسی‌های پیش از سوراخ‌کاری')]]
+const caution=()=>tr('PDFs use the example values. Print page 2 at 100% on A4 and check the 50 mm bar. DXFs are in mm. Transfer holes from actual hardware.','اعداد PDF نمونه‌اند. صفحه‌ی دوم را روی A4 با مقیاس ۱۰۰٪ چاپ و خط ۵۰ میلی‌متری را کنترل کن. واحد DXF میلی‌متر است. جای سوراخ‌ها را از خود قطعات بردار.')
+function language(){
+document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr'
+set('lang',tr('فارسی','English'));set('back',tr('3D assembly','مونتاژ سه‌بعدی'));set('jump',tr('Files','فایل‌ها'));set('title',tr('Center pivot · End view','محور مرکزی · نمای جانبی'));set('sub',tr('Looking along the axle · Front at left · mm','در امتداد شفت · جلوی دستگاه سمت چپ · میلی‌متر'));set('tilt',tr('Tray tilt','زاویه‌ی سینی'));set('reset',tr('Level','تراز'));set('measure',tr('Measured lengths · mm','اندازه‌های واقعی · میلی‌متر'));set('result',tr('Mounting dimensions · mm','ابعاد نصب · میلی‌متر'));set('key',tr('Point guide','راهنمای نقاط'));set('legend',points());set('fileTitle',tr('Which file do I need?','هر فایل برای چیست؟'));set('printNote',caution())
+$('list').innerHTML=[['MadFACT-R2.zip',tr('All files plus offline calculator (open index.html after extracting)','همه‌ی فایل‌ها و محاسبه‌گر آفلاین، پس از استخراج index.html را باز کن')],...files()].map(([file,d])=>'<div class="row"><a download href="'+file+'">'+file+'</a>'+d+'</div>').join('')
+dims().forEach(([id,v,s])=>{if(!$(id))$('fields').insertAdjacentHTML('beforeend','<label><span></span><input type=number step=any min=1 max=500 id="'+id+'" value="'+v+'"></label>');$(id).previousElementSibling.innerHTML=tag(id)+' · '+s})
+draw();printLayout()
+}
+function draw(){
+const [r,l,h,t]=dims().map(([id])=>$(id).valueAsNumber),a=+$('angle').value,q=a*Math.PI/180,x=r*Math.cos(q),y=-r*Math.sin(q)
+set('deg',a+'°')
+if(![r,l,h,t].every(v=>v>=1&&v<=500)){$('view').innerHTML=$('values').innerHTML='';set('note',tr('Enter 1–500 mm.','بین ۱ تا ۵۰۰ میلی‌متر وارد کن.'));return}
+let w=Math.max(180,Math.hypot(140,t+10)+20,r+35),u=Math.max(w,r+30)
+$('view').setAttribute('viewBox',[-w,-u,2*w,u+Math.max(h,l+r)+30].join(' '))
+$('view').innerHTML=`<path d="M-170 ${h}h340 M0 0V${h}" stroke="#9fbac7" stroke-dasharray="4 3"/>
+<g transform="rotate(${-a})" stroke="#b4cada"><rect x="-140" y="${-t-9}" width="280" height="9" fill="#b4cada"/><path d="M0 ${-t}V0H${r}V${-t}" fill="none" stroke-width="4"/></g>
+<path d="M0 ${l}l${x} ${y}" stroke="#ffab54" stroke-width="7"/><path d="M${x} ${y}v${l}" stroke="#55dfc3" stroke-width="4"/>`+
+[[0,0,'A'],[x,y,'B'],[x,y+l,'C'],[0,l,'D'],[x-t*Math.sin(q),y-t*Math.cos(q),'E'],[0,h,'F']].map(([i,j,s])=>`<circle cx="${i}" cy="${j}" r="${s==='A'?6:4}" fill="#12212e" stroke="white" stroke-width="2"/><text x="${i+('ADF'.includes(s)?-16:14)}" text-anchor="middle" y="${j+(s==='E'?-12:5)}" fill="white" font-size="14">${s}</text>`).join('')
+$('values').innerHTML=row(tr('Upper arm','بازوی بالا'),'AB = DC = '+r)+row(tr('Axis separation','فاصله‌ی دو محور'),'AD = BC = '+l)+row(tr('Drive height','ارتفاع محور سروو'),'DF = AF − AD = '+fmt(h-l))+row(tr('B from tray front at level','فاصله‌ی B از جلوی سینی تراز'),'140 + AB = '+fmt(140+r))+row(tr('Horizontal offset','فاصله‌ی افقی میله'),'DC × cos θ = '+fmt(x))+row(tr('Lowest C at −60°','کمترین ارتفاع C در منفی ۶۰ درجه'),fmt(h-l-r*Math.sin(Math.PI/3)))+row(tr('Rod line to shaft surface at +60°','خط وسط میله تا سطح شفت در مثبت ۶۰ درجه'),fmt(r/2-6))
+set('note',(h-l<=r*Math.sin(Math.PI/3)||r/2<=6?tr('Interference. ','تداخل قطعات. '):'')+tr('Example inputs. Allow for joint thickness and check the full travel without a tablet.','ورودی‌ها نمونه‌اند. ضخامت مفصل‌ها را لحاظ کن و کل مسیر را بدون تبلت بررسی کن.'))
+}
+function printLayout(){
+let line=(x,y,X,Y,c='#173550',w=0.6)=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${c}" stroke-width="${w}"/>`
+let txt=(x,y,s,z=4)=>`<text x="${x}" y="${y}" font-size="${z}" fill="#163651" text-anchor="middle">${s}</text>`
+let diagram=line(13,18,197,18,'#173550',3)+line(13,281,197,281)+line(75,48,75,281,'#8097a4')+line(105,18,105,48)
+for(let dy of [-25.981,25.981])diagram+=line(75,48,90,48+dy,'#9bb5c2')+line(75,223,90,223+dy,'#9bb5c2')+line(90,48+dy,90,223+dy,'#9bb5c2')
+diagram+=line(75,48,105,48,'#173550',1.6)+line(105,48,105,223,'#08857a',1.3)+line(75,223,105,223,'#e57e24',2)
+for(const [i,j,s] of [[75,48,'A'],[105,48,'B'],[105,223,'C'],[75,223,'D'],[105,18,'E'],[75,281,'F']])diagram+=`<circle cx="${i}" cy="${j}" r="${s==='A'?6:2}" fill="white" stroke="#173550" stroke-width=".6"/>`+line(i-2,j,i+2,j)+line(i,j-2,i,j+2)+txt(i+(i===75?-12:10),j+(s==='E'?7:1.5),s,5)
+for(const [i,j,s] of [[152,34,'BE = 30'],[152,50,'AB = 30'],[37,130,'AF = 233'],[37,145,'AD = 175'],[151,140,'BC = 175'],[153,225,'DC = 30'],[37,254,'DF = 58'],[151,260,'±60°'],[156,275,'50 mm']])diagram+=txt(i,j,s)
+diagram+=line(131,281,181,281,'#008575',2)+line(131,278,131,284)+line(181,278,181,284)
+$('paper').innerHTML='<article><b dir=ltr>MADFACT / R2 · 01 / 02</b><h1>'+tr('Center pivot · Workshop plan','محور مرکزی · نقشه‌ی ساخت')+'</h1>'+tr('Example dimensions in mm • Target ±60° • Galaxy Tab S4','ابعاد نمونه به میلی‌متر • هدف ۶۰ درجه در هر جهت • گلکسی تب اس ۴')+'<h2>'+tr('Cut list · first dimension along axle for base and tray','فهرست برش · بُعد اول کف و سینی در راستای شفت')+'</h2>'+
+row(tr('Base','کف'),'380 × 340 × 18')+row(tr('Tray','سینی'),'210 × 280 × 9')+row(tr('Uprights · laminate in pairs','پایه‌ها · دو لایه برای هر طرف'),'4 × (100 × 214 × 18)')+row(tr('Servo mount blank','قطعه‌ی خام نگهدارنده‌ی سروو'),'100 × 110 × 18')+row(tr('Steel axle','شفت فولادی'),'Ø12 × 350')+
+'<h2>'+tr('Linkage at level','اتصالات در حالت تراز')+'</h2><p>'+points()+'</p>'+
+row(tr('Equal horizontal arms','بازوهای افقی برابر'),'AB = DC = 30')+row(tr('Vertical spacing and assembled rod','فاصله‌ی عمودی و طول میله با مفصل‌ها'),'AD = BC = 175')+row(tr('Tray drop and axle height','افت مفصل و ارتفاع محور اصلی'),'BE = 30   /   AF = 214 + 19 = 233')+row(tr('Output axis height','ارتفاع محور خروجی'),'DF = AF − BC = 58')+
+'<h2>'+tr('Mark centers from the left and front edges','نشانه‌گذاری مراکز از لبه‌های چپ و جلو')+'</h2>'+
+row(tr('KP001 on base','یاتاقان‌ها روی کف'),'(45, 170)   /   (335, 170)')+row(tr('SHF12 on tray','بست‌ها زیر سینی'),'(25, 140)   /   (185, 140)')+row(tr('Upper ball B on tray','مفصل بالا نسبت به سینی'),'(105, 140 + AB) = (105, 170)')+
+'<p>'+tr('Center the tray. Put D below A at base depth 170. Align both balls 190 from base left. Use a separate tab at B with both ball bolts parallel to the axle.','سینی را وسط بگذار. محور D را زیر A در عمق ۱۷۰ از جلوی کف نصب کن. هر دو مفصل ۱۹۰ از چپ کف باشند. برای B نبشی جدا بگذار و پیچ هر دو مفصل را موازی شفت ببند.')+'</p><p>'+tr('Measure DC, BC, AF and BE before drilling. Check motion with a loose mock arm and no tablet. At +60° the rod centerline is only 9 mm from the shaft surface before allowing for hardware.','قبل از سوراخ‌کاری DC و BC و AF و BE را اندازه بگیر. مسیر را با بازوی آزمایشی آزاد و بدون تبلت بررسی کن. در مثبت ۶۰ درجه فاصله‌ی خط وسط میله تا سطح شفت قبل از احتساب ضخامت قطعات فقط ۹ میلی‌متر است.')+'</p><b>'+caution()+'</b></article><article><svg viewBox="0 0 210 297">'+txt(105,11,tr('R2  /  END VIEW    ·    A4    /    1:1    ·    mm    /    02','نمای جانبی محور مرکزی  •  مقیاس واقعی  •  میلی‌متر  •  صفحه دوم'))+diagram+'</svg></article>'
+}
+$('lang').onclick=()=>{fa=!fa;language()}
+$('reset').onclick=()=>{$('angle').value=0;draw()}
+if(location.protocol==='file:'){
+ $('back').href='https://inter-play-ai4k12.github.io/madfact-prototypes/center-pivot/'
+ const online=$('back').href+'geometry/'
+ const render=language
+ language=()=>{render();$('list').querySelector('a').href=online+'MadFACT-R2.zip'}
+}
+document.oninput=draw;language()
+</script></html>

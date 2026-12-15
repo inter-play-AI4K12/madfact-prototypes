@@ -1,0 +1,40 @@
+Which file do I need?
+MadFACT-R2.zip
+All files plus offline calculator (open index.html after extracting)
+Pivot-EN.pdf
+English shop plan and full-size side view
+Pivot-FA.pdf
+Persian version of the same plan
+ply-18mm.dxf
+18 mm plywood outlines for base, four upright layers and motor mount blank
+ply-9mm.dxf
+9 mm plywood outline for the tray only
+Guide.txt
+Bilingual file guide and pre-drilling checklist
+
+PDFs use the example values. Print page 2 at 100% on A4 and check the 50 mm bar. DXFs are in mm. Transfer holes from actual hardware.
+A · Axle center / B · Upper ball / C · Lower ball / D · Servo output center / E · Tray underside above B at level / F · Base directly below D.
+Example inputs. Allow for joint thickness and check the full travel without a tablet.
+
+هر فایل برای چیست؟
+MadFACT-R2.zip
+همه‌ی فایل‌ها و محاسبه‌گر آفلاین، پس از استخراج index.html را باز کن
+Pivot-EN.pdf
+نقشه‌ی انگلیسی کارگاه و نمای جانبی با مقیاس واقعی
+Pivot-FA.pdf
+نسخه‌ی فارسی همان نقشه
+ply-18mm.dxf
+برش تخته‌ی ۱۸ میلی‌متری برای کف، چهار لایه‌ی پایه و قطعه‌ی خام نصب سروو
+ply-9mm.dxf
+برش تخته‌ی ۹ میلی‌متری فقط برای سینی
+Guide.txt
+راهنمای دوزبانه و بررسی‌های پیش از سوراخ‌کاری
+
+اعداد PDF نمونه‌اند. صفحه‌ی دوم را روی A4 با مقیاس ۱۰۰٪ چاپ و خط ۵۰ میلی‌متری را کنترل کن. واحد DXF میلی‌متر است. جای سوراخ‌ها را از خود قطعات بردار.
+A مرکز شفت، B مفصل بالا، C مفصل پایین، D مرکز محور خروجی سروو، E زیر سینی بالای B در حالت تراز و F روی کف زیر D است.
+ورودی‌ها نمونه‌اند. ضخامت مفصل‌ها را لحاظ کن و کل مسیر را بدون تبلت بررسی کن.
+
+index.html — Open locally for the bilingual calculator. The 3D assembly and ZIP links require internet.
+Before drilling, measure DC (horn center to ball), BC (assembled ball to ball), AF (base top to axle) and BE (tray underside to axle at level). Use AB = DC and DF = AF − BC.
+فایل index.html محاسبه‌گر دوزبانه است. برای مونتاژ سه‌بعدی و دریافت دوباره‌ی بسته اینترنت لازم است.
+پیش از سوراخ‌کاری شعاع دسته DC، طول بین دو مفصل BC، ارتفاع شفت AF و افت زیر سینی BE را اندازه بگیر. بازوی بالا AB برابر DC و ارتفاع محور سروو DF برابر AF منهای BC است.
