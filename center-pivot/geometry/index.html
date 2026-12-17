@@ -6,7 +6,7 @@
 @media print{body{padding:0;background:white;color:#142d41;font-size:10pt}#app{display:none}#paper{display:block}article{padding:12mm 14mm;height:296mm;break-after:page}article:last-child{break-after:auto;padding:0;position:relative}b,bdi,small{color:#08756c}.row{border-color:#c7dbdd;padding:1.2mm 0}h2{margin-top:5mm;color:#08756c}article svg{height:297mm;width:210mm;position:absolute;top:0;left:0}article p{margin:2mm 0}}
 </style>
 <div id=app>
-<header><b dir=ltr>MADFACT / R2</b><nav><a href="../" id=back></a><a href="#files" id=jump></a><button id=lang></button></nav></header>
+<header><b dir=ltr>MADFACT / R2</b><nav><a href="../portrait/" id="portrait">Portrait 3D</a><a href="../" id=back></a><a href="#files" id=jump></a><button id=lang></button></nav></header>
 <main><section><h1 id=title></h1><small id=sub></small><svg id=view viewBox="-180 -165 360 450"></svg>
 <nav><button id=reset></button><output dir=ltr id=deg></output><span id=tilt></span></nav>
 <input id=angle type=range min=-60 max=60 value=0 aria-label="Tilt">
@@ -31,7 +31,7 @@ const files=()=>[
 const caution=()=>tr('PDFs use the example values. Print page 2 at 100% on A4 and check the 50 mm bar. DXFs are in mm. Transfer holes from actual hardware.','اعداد PDF نمونه‌اند. صفحه‌ی دوم را روی A4 با مقیاس ۱۰۰٪ چاپ و خط ۵۰ میلی‌متری را کنترل کن. واحد DXF میلی‌متر است. جای سوراخ‌ها را از خود قطعات بردار.')
 function language(){
 document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr'
-set('lang',tr('فارسی','English'));set('back',tr('3D assembly','مونتاژ سه‌بعدی'));set('jump',tr('Files','فایل‌ها'));set('title',tr('Center pivot · End view','محور مرکزی · نمای جانبی'));set('sub',tr('Looking along the axle · Front at left · mm','در امتداد شفت · جلوی دستگاه سمت چپ · میلی‌متر'));set('tilt',tr('Tray tilt','زاویه‌ی سینی'));set('reset',tr('Level','تراز'));set('measure',tr('Measured lengths · mm','اندازه‌های واقعی · میلی‌متر'));set('result',tr('Mounting dimensions · mm','ابعاد نصب · میلی‌متر'));set('key',tr('Point guide','راهنمای نقاط'));set('legend',points());set('fileTitle',tr('Which file do I need?','هر فایل برای چیست؟'));set('printNote',caution())
+set('portrait',tr('Portrait 3D','مدل عمودی'));set('lang',tr('فارسی','English'));set('back',tr('3D assembly','مونتاژ سه‌بعدی'));set('jump',tr('Files','فایل‌ها'));set('title',tr('Center pivot · End view','محور مرکزی · نمای جانبی'));set('sub',tr('Looking along the axle · Front at left · mm','در امتداد شفت · جلوی دستگاه سمت چپ · میلی‌متر'));set('tilt',tr('Tray tilt','زاویه‌ی سینی'));set('reset',tr('Level','تراز'));set('measure',tr('Measured lengths · mm','اندازه‌های واقعی · میلی‌متر'));set('result',tr('Mounting dimensions · mm','ابعاد نصب · میلی‌متر'));set('key',tr('Point guide','راهنمای نقاط'));set('legend',points());set('fileTitle',tr('Which file do I need?','هر فایل برای چیست؟'));set('printNote',caution())
 $('list').innerHTML=[['MadFACT-R2.zip',tr('All files plus offline calculator (open index.html after extracting)','همه‌ی فایل‌ها و محاسبه‌گر آفلاین، پس از استخراج index.html را باز کن')],...files()].map(([file,d])=>'<div class="row"><a download href="'+file+'">'+file+'</a>'+d+'</div>').join('')
 dims().forEach(([id,v,s])=>{if(!$(id))$('fields').insertAdjacentHTML('beforeend','<label><span></span><input type=number step=any min=1 max=500 id="'+id+'" value="'+v+'"></label>');$(id).previousElementSibling.innerHTML=tag(id)+' · '+s})
 draw();printLayout()
