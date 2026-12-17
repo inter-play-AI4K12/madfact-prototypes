@@ -9,7 +9,12 @@ Tablet 164.3 x 249.3 x 7.1 mm. Channel 8.3 mm. Nominal inside span
 165.5 mm and outside span 176.5 mm. Axis 24.15 mm behind tablet center.
 Use soft contact pads and a 7.1 mm dummy first. Check edge switches.
 The two rails depend on the frame to keep them spaced and parallel.
-The servo needs a rigid mount. The 9 mm wood riser is a trial size.
+Upright servo, shaft at top. Lower ear screws into the inside post face.
+The simulation uses a trial pocket 35 mm into the post, 22 mm wide and
+12 mm down. Never cut from these estimates. Check the actual ear holes,
+body, wood edge distances and wire exit. Brace the case against twist.
+With equal posts match the 19 mm bearing rise. A 33 mm shaft height
+would need roughly 14 mm under the bearing or a lower servo mount.
 
 1. Fit the left socket to the 12 mm shaft with an M3 x 30 pinch bolt
    and nut. Lock the collar outside the bearing. Secure the right slot

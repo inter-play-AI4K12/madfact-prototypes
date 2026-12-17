@@ -1,3 +1,4 @@
+import { software } from "./software.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
@@ -5,12 +6,13 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 const $ = (s) => document.getElementById(s),
   v = (...args) => new T.Vector3(...args),
   canvas = $("scene");
-const rails = location.pathname.split("/").includes("rails");
+const rails = RAILS_PAGE;
 let lift = 0,
   unlock = 0;
 if (rails) {
   document.title = "MadFACT · Two-rail holder";
   document.querySelector("header strong").textContent = "MADFACT / 04";
+  $("gap").value = 184.49;
   $("other").href = "../portrait/";
   $("zip").href = "MadFACT-rails.zip";
   $("pdf").href = "Fit.txt";
@@ -21,7 +23,10 @@ if (rails) {
 }
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-300, 300, 300, -300, 1, 4000);
-const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
+const renderer = gl
+  ? new T.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true })
+  : software(canvas);
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 const orbit = new OrbitControls(camera, canvas);
 orbit.minZoom = 0.3;
@@ -173,21 +178,25 @@ if (!rails)
     guide(rotor, [32, y, 8], [32, y + Math.sign(y) * 45, -64]);
   }
 guide(scene, [-113, -19, 0], [-113, -61, 0], true);
-guide(scene, [123, -10, 0], [123, -65, 0]);
+if (!rails) guide(scene, [123, -10, 0], [123, -65, 0]);
 async function build() {
   const loader = new STLLoader();
-  const [bridge, hook, pad] = await Promise.all(
-    (rails
-      ? ["Left-bearing", "Right-drive"]
-      : ["01_bridge", "02_end_hook_print_two", "06_servo_fit_shim"]
-    ).map((n) => loader.loadAsync("./" + n + ".stl")),
+  const [bridge, hook, pad] = STL_DATA.map((encoded) =>
+    loader.parse(
+      Uint8Array.from(atob(encoded), (ch) => ch.charCodeAt(0)).buffer,
+    ),
   );
   group(0, false, 0, -64);
   wood(0, -243.9, 0, 415, 18, 278);
   group(0, false, -108, -40, 0, true);
   wood(-147.32, -126.95, 0, 88.9, 215.9, 88.9);
-  group(0, false, 108, -40);
-  wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
+  group(0, false, rails ? 128 : 108, -40);
+  if (rails) {
+    // Ear back at x=111.5. Seat the case in a shallow open-top pocket.
+    wood(155.95, -132.95, 0, 88.9, 203.9, 88.9);
+    wood(173.45, -25, 0, 53.9, 12, 88.9);
+    for (const side of [-1, 1]) wood(129, -25, side * 27.725, 35, 12, 33.45);
+  } else wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(1, false, -108, 0, 0, true);
   ring(-112.87, 0, 0, 18.9, 11, 16, metal);
   box(-112.87, -16, 0, 16, 6, 71, metal, 1);
@@ -272,9 +281,13 @@ async function build() {
         pin(32, s * y, 6.6, 3.1, 2.8, metal, "z", 6);
       }
     }
-  group(6, false, 108, -23);
-  if (rails) wood(122.87, -14.5, 0, 40, 9, 74);
-  else {
+  group(6, false, rails ? 34 : 108, rails ? 0 : -23);
+  if (rails) {
+    for (const z of [-5, 5]) {
+      pin(115.5, -34, z, 1.45, 15, steel);
+      pin(107.25, -34, z, 2.6, 2.5, metal, "x", 6);
+    }
+  } else {
     printed(pad, cyan, 102.87, -19, -37, 0, 0).rotation.set(0, 0, 0);
     // Orient the pad length along the wood depth.
     const shim = part.children[0];
@@ -284,7 +297,8 @@ async function build() {
         new T.Matrix4().makeBasis(v(0, 0, 1), v(1, 0, 0), v(0, 1, 0)),
       );
   }
-  group(7, false, 108, 0);
+  group(7, false, rails ? 72 : 108, rails ? 45 : 0);
+  if (rails) part.rotation.x = -Math.PI / 2;
   box(122.87, 0, -10, 40, 19.9, 40, ink, 1.5);
   box(123, 0, -10, 27, 20, 40.1, red, 1);
   for (let s of [-1, 1]) {
@@ -416,10 +430,17 @@ function data() {
     ),
   ];
   d[6] = [
-    tr("Wood spacer", "لقمه چوبی"),
+    tr("Ear screws", "پیچ‌های گوشواره"),
     tr(
-      "Trial 9 mm wood spacer. Align both axis centers and rigidly secure the motor.",
-      "لقمه چوبی ۹ میلی‌متری آزمایشی است. محورها را هم‌راستا و موتور را محکم کن.",
+      "Two screws through the lower ear into the inside face. A single ear can flex. Add a rear brace before loading. Verify the ear and cable clearances on the real part.",
+      "دو پیچ گوشواره پایین را به سطح داخلی ستون وصل می‌کنند. پیش از بارگذاری بدنه را از پشت هم مهار کن.",
+    ),
+  ];
+  d[7] = [
+    tr("Upright servo", "سروو عمودی"),
+    tr(
+      "Output at the top. A proposed pocket clears the body while the shaft stays 19 mm above the post. Your rough height was 33 mm. Check the case and ears before cutting.",
+      "محور خروجی بالا است. در این طرح با ایجاد شیار، مرکز محور ۱۹ میلی‌متر بالای ستون است. مقدار تخمینی تو ۳۳ میلی‌متر بود. قبل از برش اندازه بگیر.",
     ),
   ];
   d[8] = [
@@ -447,6 +468,7 @@ const poses = [
   [[-0.83, 0.18, -1], [55, 0, 0], 155],
 ];
 if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
+if (rails) poses[4] = [[-0.66, 0.18, 1], [125, -18, 0], 126];
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
     e = +$("explode").value / 100;
@@ -555,14 +577,14 @@ function update() {
       : "Bridge 176.5 mm · Bearing-side clearance ") +
       fmt(g - 176.5) +
       " mm. Moving the left post gives a wood gap of " +
-      fmt(205.74 - dx) +
+      fmt((rails ? 214.37 : 205.74) - dx) +
       " mm and an illustrative " +
       fmt(77 - dx) +
       " mm stub.",
     (rails ? "عرض ریل‌ها ۱۷۶٫۵ و فضای آزاد " : "عرض پل ۱۷۶٫۵ و فضای آزاد ") +
       fmt(g - 176.5) +
       " میلی‌متر. با تغییر جای پایه چپ، فاصله چوب‌ها " +
-      fmt(205.74 - dx) +
+      fmt((rails ? 214.37 : 205.74) - dx) +
       " و طول شفت نمونه " +
       fmt(77 - dx) +
       " میلی‌متر می‌شود.",
@@ -614,8 +636,8 @@ function language() {
       sub: ["DIRECT DRIVE / V2", "اتصال مستقیم / ۲"],
       title: ["Two full-length rails", "دو ریل سرتاسری"],
       intro: [
-        "Slide the tablet out or reverse to insert. Pick a part to inspect the connection.",
-        "برای ورود یا خروج تبلت از لغزنده استفاده کن. برای بررسی اتصال، قطعه را انتخاب کن.",
+        "Upright servo · lower ear on the inside face. Select Ear screws for the mount or slide the tablet out.",
+        "سروو عمودی با گوشواره پایین روی وجه داخل ستون. پیچ‌های گوشواره را انتخاب کن یا تبلت را بیرون بکش.",
       ],
       warning: [
         "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The shaft is 24 mm behind the tablet center.",
@@ -668,7 +690,7 @@ $("lang").onclick = () => {
 $("reset").onclick = () => {
   $("tilt").value = $("explode").value = 0;
   if (rails) $("lift").value = 0;
-  $("gap").value = 193.12;
+  $("gap").value = rails ? 184.49 : 193.12;
   focus(-1);
   update();
   pose(0);
@@ -678,7 +700,7 @@ $("measured").onclick = () => {
   update();
 };
 $("nominal").onclick = () => {
-  $("gap").value = 193.12;
+  $("gap").value = rails ? 184.49 : 193.12;
   update();
 };
 for (const k of ["tilt", "explode", "gap"]) $(k).oninput = update;
