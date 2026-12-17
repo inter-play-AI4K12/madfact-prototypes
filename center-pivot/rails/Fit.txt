@@ -1,4 +1,4 @@
-MadFACT portrait V2  /  Bare Galaxy Tab S4  /  Unpowered fit prototype
+MadFACT portrait V2.1 centered  /  Bare Galaxy Tab S4  /  Unpowered fit prototype
 
 Print one Left-bearing.stl and one Right-drive.stl at 100% in millimeters.
 Each rail is 270 mm long. Check bed space, support for overhangs and
@@ -6,19 +6,28 @@ slot finish before printing. The source file requires manifold3d, numpy
 and trimesh. Run it from this folder to regenerate both solids.
 
 Tablet 164.3 x 249.3 x 7.1 mm. Channel 8.3 mm. Nominal inside span
-165.5 mm and outside span 176.5 mm. Axis 24.15 mm behind tablet center.
+165.5 mm. Overall width with shaft socket 185.5 mm. Axis crosses
+the middle of the tablet, 124.65 mm from either end and 3.55 mm from
+either face. The two post faces are 102.87 mm either side of center.
+The 180.34 mm hardware gap is too small. The model uses 193.12 mm.
+Reposition the bearing outward on the post as needed, keeping its
+foot supported. Do not squeeze the rails to fit.
 Use soft contact pads and a 7.1 mm dummy first. Check edge switches.
 The two rails depend on the frame to keep them spaced and parallel.
 Upright servo, shaft at top. Lower ear screws into the inside post face.
-The simulation uses a trial pocket 35 mm into the post, 22 mm wide and
-12 mm down. Never cut from these estimates. Check the actual ear holes,
+The trial body recess extends 43.63 mm into the post, 22 mm wide
+and 12 mm down. The mounting ear sits in a shallower step 8.63 mm
+into the post and 21 mm down from the top. Never cut from these estimates. Check the actual ear holes,
 body, wood edge distances and wire exit. Brace the case against twist.
 With equal posts match the 19 mm bearing rise. A 33 mm shaft height
 would need roughly 14 mm under the bearing or a lower servo mount.
 
 1. Fit the left socket to the 12 mm shaft with an M3 x 30 pinch bolt
-   and nut. Lock the collar outside the bearing. Secure the right slot
-   to the centered horn with two screws that match its threads.
+   and nut. The blind socket is 12 mm deep. Keep the stub clear of
+   the bottom. Lock the collar outside the bearing. Use two screws
+   matching the horn threads. Model assumes heads no larger than
+   4.7 mm diameter x 3 mm high at 5 mm spacing. Check that both
+   heads are recessed below the slot and cannot touch the glass.
 2. Support the rails upright and parallel. Fit both lower end stops.
    Each stop uses an M3 x 20 screw through the two ears, a soft sleeve
    over its shank (6 mm OD, 7.3 mm long) and a nut behind the rail.

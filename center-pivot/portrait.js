@@ -12,7 +12,7 @@ let lift = 0,
 if (rails) {
   document.title = "MadFACT · Two-rail holder";
   document.querySelector("header strong").textContent = "MADFACT / 04";
-  $("gap").value = 184.49;
+  $("gap").value = 193.12;
   $("other").href = "../portrait/";
   $("zip").href = "MadFACT-rails.zip";
   $("pdf").href = "Fit.txt";
@@ -189,13 +189,19 @@ async function build() {
   group(0, false, 0, -64);
   wood(0, -243.9, 0, 415, 18, 278);
   group(0, false, -108, -40, 0, true);
+  if (rails) part.userData.slide = false;
   wood(-147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(0, false, rails ? 128 : 108, -40);
   if (rails) {
     // Ear back at x=111.5. Seat the case in a shallow open-top pocket.
-    wood(155.95, -132.95, 0, 88.9, 203.9, 88.9);
-    wood(173.45, -25, 0, 53.9, 12, 88.9);
-    for (const side of [-1, 1]) wood(129, -25, side * 27.725, 35, 12, 33.45);
+    // Symmetric post faces at ±102.87. Set the lower ear into the inner face.
+    wood(147.32, -137.45, 0, 88.9, 194.9, 88.9);
+    wood(151.635, -35.5, 0, 80.27, 9, 88.9);
+    for (const side of [-1, 1])
+      wood(107.185, -35.5, side * 27.725, 8.63, 9, 33.45);
+    wood(169.135, -25, 0, 45.27, 12, 88.9);
+    for (const side of [-1, 1])
+      wood(124.685, -25, side * 27.725, 43.63, 12, 33.45);
   } else wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(1, false, -108, 0, 0, true);
   ring(-112.87, 0, 0, 18.9, 11, 16, metal);
@@ -214,9 +220,9 @@ async function build() {
   for (let s of [-1, 1]) pin(-128, 3, 10 * s, 2.4, 7, ink, "y", 6);
   if (rails) {
     group(3, true, -36);
-    printed(bridge, cyan, -88.25, -135, -15, 0, 0);
+    printed(bridge, cyan, -97.25, -135, -15, 0, 0);
     group(5, true, 36);
-    printed(hook, orange, 69, -135, -13, 0, 0);
+    printed(hook, orange, 69, -135, -10, 0, 0);
     for (const sign of [-1, 1])
       for (const y of [-128.5, 128.5]) {
         const x = sign * 77;
@@ -233,9 +239,9 @@ async function build() {
     printed(bridge, cyan, -88.25, 42, -15, Math.PI / 2, 0);
   }
   group(3, true, rails ? -36 : 0, 0, -36);
-  pin(-75.25, -2, -10.6, 1.5, 30, metal, "y");
-  pin(-75.25, 12.5, -10.6, 2.8, 3, ink, "y");
-  pin(-75.25, -12.4, -10.6, 3, 2.8, metal, "y", 6);
+  pin(rails ? -92 : -75.25, -2, -10.6, 1.5, 30, metal, "y");
+  pin(rails ? -92 : -75.25, 12.5, -10.6, 2.8, 3, ink, "y");
+  pin(rails ? -92 : -75.25, -12.4, -10.6, 3, 2.8, metal, "y", 6);
   group(4, true, 0, 0, 158);
   box(0, 0, 24.15, 164.3, 249.3, 7.1, 0x687c90, 3.4);
   box(0, 0, 24.15, 164, 249, 7.2, 0x111924, 3);
@@ -323,8 +329,14 @@ async function build() {
   pin(88, 0, 0, 3.8, 3, ink);
   for (let y of [25, 30]) {
     group(8, true, -20, 0, 0);
-    pin(87.75, y, 0, 1.48, 10, steel);
-    pin(81.25, y, 0, 2.35, 3, ink, "x", 6);
+    pin(rails ? 89.15 : 87.75, y, 0, 1.48, rails ? 6 : 10, steel);
+    pin(rails ? 84.65 : 81.25, y, 0, 2.35, 3, ink, "x", 6);
+  }
+  if (rails) {
+    group(10, false).visible = active === 7;
+    pin(87, 0, 0, 4.2, 1, orange);
+    pin(88, 0, 0, 1.7, 1, ink);
+    box(87, 0, 0, 1, 0.48, 250, orange);
   }
   $("loading").hidden = true;
   update();
@@ -425,8 +437,8 @@ function data() {
   d[5] = [
     tr("Right rail", "ریل راست"),
     tr(
-      "The orange rail turns with the servo. Two screws pass through the rear slot into the metal horn.",
-      "ریل نارنجی با سروو می‌چرخد. دو پیچ از شیار پشت وارد دسته فلزی می‌شوند.",
+      "The orange rail turns with the servo. Seat two low-profile screw heads below the channel face before sliding in the tablet.",
+      "ریل نارنجی با سروو می‌چرخد. سر هر دو پیچ باید پایین‌تر از سطح شیار باشد.",
     ),
   ];
   d[6] = [
@@ -468,6 +480,7 @@ const poses = [
   [[-0.83, 0.18, -1], [55, 0, 0], 155],
 ];
 if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
+if (rails) poses.push([[1, 0, 0], [0, 0, 0], 310]);
 if (rails) poses[4] = [[-0.66, 0.18, 1], [125, -18, 0], 126];
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
@@ -484,7 +497,22 @@ function fit() {
   camera.updateProjectionMatrix();
   redraw();
 }
+function showAxis(i) {
+  for (const p of groups)
+    p.visible =
+      i === 7 ? [4, 10].includes(p.userData.id) : p.userData.id !== 10;
+  for (const m of items)
+    if (m.parent.userData.id === 4)
+      m.material.emissive.set(i === 7 ? 0x368486 : 0);
+}
 function pose(i) {
+  if (rails) {
+    showAxis(i);
+    if (i === 7) {
+      $("explode").value = $("lift").value = 0;
+      update();
+    }
+  }
   active = i;
   const [d, t] = poses[i];
   orbit.target.set(...t);
@@ -525,7 +553,7 @@ function update() {
   const a = +$("tilt").value,
     e = +$("explode").value / 100,
     g = +$("gap").value,
-    dx = 193.12 - g;
+    dx = 193.12 - (rails ? Math.max(191.12, g) : g);
   if (rails) {
     const value = +$("lift").value;
     const previous = lift;
@@ -556,6 +584,7 @@ function update() {
     if (p.userData.slide) p.position.x += dx;
     if (rails) {
       if (p.userData.id === 4) p.position.y += lift;
+      if ([4, 9].includes(p.userData.id)) p.position.z -= 24.15;
       if (p.userData.gate) p.position.z += unlock * p.userData.gate * 35;
       if (p.userData.sleeve) p.position.y += Math.max(0, unlock * 2 - 1) * 32;
       if (p.userData.sleeve)
@@ -564,31 +593,49 @@ function update() {
     }
   });
   if (shaft) {
-    shaft.scale.y = 77 - dx;
-    shaft.position.x = -98.5 + dx / 2;
+    shaft.scale.y = (rails ? 51.25 : 77) - dx;
+    shaft.position.x = (rails ? -111.375 : -98.5) + dx / 2;
   }
   $("at").textContent = a + "°";
   $("ae").textContent = Math.round(e * 100) + "%";
   $("ag").textContent = g.toFixed(2) + " mm";
   const fmt = (n) => n.toFixed(1);
-  $("readout").textContent = tr(
-    (rails
-      ? "Rails 176.5 mm · Bearing-side clearance "
-      : "Bridge 176.5 mm · Bearing-side clearance ") +
-      fmt(g - 176.5) +
-      " mm. Moving the left post gives a wood gap of " +
-      fmt((rails ? 214.37 : 205.74) - dx) +
-      " mm and an illustrative " +
-      fmt(77 - dx) +
-      " mm stub.",
-    (rails ? "عرض ریل‌ها ۱۷۶٫۵ و فضای آزاد " : "عرض پل ۱۷۶٫۵ و فضای آزاد ") +
-      fmt(g - 176.5) +
-      " میلی‌متر. با تغییر جای پایه چپ، فاصله چوب‌ها " +
-      fmt((rails ? 214.37 : 205.74) - dx) +
-      " و طول شفت نمونه " +
-      fmt(77 - dx) +
-      " میلی‌متر می‌شود.",
-  );
+  if (rails) {
+    const clearance = fmt(Math.abs(g - 185.5));
+    $("readout").textContent = tr(
+      "Post gap 205.74 mm · Centered assembly 185.5 mm. " +
+        clearance +
+        (g < 185.5 ? " mm overlap." : " mm clearance.") +
+        (g < 191.12
+          ? " Preview limited to 191.12 mm to keep the bearing foot on the post."
+          : ""),
+      "دهانه پایه‌ها ۲۰۵٫۷۴ و عرض مجموعه ۱۸۵٫۵ میلی‌متر. " +
+        clearance +
+        (g < 185.5 ? " میلی‌متر تداخل." : " میلی‌متر فضای آزاد.") +
+        (g < 191.12
+          ? " برای قرارگیری کامل یاتاقان، حداقل فاصله در مدل ۱۹۱٫۱۲ است."
+          : ""),
+    );
+    $("readout").style.color = g < 191.12 ? "#ffbb79" : "";
+  } else
+    $("readout").textContent = tr(
+      (rails
+        ? "Rails 176.5 mm · Bearing-side clearance "
+        : "Bridge 176.5 mm · Bearing-side clearance ") +
+        fmt(g - 176.5) +
+        " mm. Moving the left post gives a wood gap of " +
+        fmt((rails ? 214.37 : 205.74) - dx) +
+        " mm and an illustrative " +
+        fmt(77 - dx) +
+        " mm stub.",
+      (rails ? "عرض ریل‌ها ۱۷۶٫۵ و فضای آزاد " : "عرض پل ۱۷۶٫۵ و فضای آزاد ") +
+        fmt(g - 176.5) +
+        " میلی‌متر. با تغییر جای پایه چپ، فاصله چوب‌ها " +
+        fmt((rails ? 214.37 : 205.74) - dx) +
+        " و طول شفت نمونه " +
+        fmt(77 - dx) +
+        " میلی‌متر می‌شود.",
+    );
   fit();
 }
 function buttons(el, names, cb) {
@@ -624,7 +671,7 @@ function language() {
     nominal: ["8.1 in posts", "فاصله ۸٫۱ اینچ"],
     warning: [
       "These two rough measurements give different layouts. Measure along the axle before cutting. Test with a dummy. The axis is 24 mm behind the tablet center. Disconnect the bridge before a full servo sweep.",
-      "این دو اندازه تقریبی با هم تفاوت دارند. قبل از برش در امتداد محور اندازه بگیر. با ماکت آزمایش کن. محور ۲۴ میلی‌متر عقب‌تر از مرکز تبلت است. برای تست کامل دسته را از پل جدا کن.",
+      "این دو اندازه تقریبی با هم تفاوت دارند. قبل از برش در امتداد محور اندازه بگیر. با ماکت آزمایش کن. محور از مرکز تبلت می‌گذرد. قبل از برش جای سروو را بررسی کن. برای تست کامل دسته را از پل جدا کن.",
     ],
     zip: ["Download print kit", "دانلود فایل‌های چاپ"],
     pdf: ["Fit sheet (EN)", "نقشه انگلیسی"],
@@ -634,14 +681,14 @@ function language() {
     Object.assign(labels, {
       motion: ["Remove tablet", "خروج تبلت"],
       sub: ["DIRECT DRIVE / V2", "اتصال مستقیم / ۲"],
-      title: ["Two full-length rails", "دو ریل سرتاسری"],
+      title: ["Centered rails", "ریل‌های محور مرکزی"],
       intro: [
-        "Upright servo · lower ear on the inside face. Select Ear screws for the mount or slide the tablet out.",
-        "سروو عمودی با گوشواره پایین روی وجه داخل ستون. پیچ‌های گوشواره را انتخاب کن یا تبلت را بیرون بکش.",
+        "The pivot passes through the tablet center. Choose Axis and move Tilt to check it.",
+        "محور از مرکز تبلت می‌گذرد. نمای محور را انتخاب کن و زاویه را تغییر بده.",
       ],
       warning: [
-        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The shaft is 24 mm behind the tablet center.",
-        "مدل آزمایشی است. گشتاور از تبلت عبور می‌کند. اول با ماکت بدون برق بررسی کن. محور ۲۴ میلی‌متر عقب‌تر از مرکز تبلت است.",
+        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Check the recessed mount before cutting.",
+        "مدل آزمایشی است. گشتاور از تبلت عبور می‌کند. اول با ماکت بدون برق بررسی کن. محور از مرکز تبلت می‌گذرد. قبل از برش جای سروو را بررسی کن.",
       ],
       pdf: ["Fit notes", "راهنمای انگلیسی"],
     });
@@ -657,7 +704,7 @@ function language() {
         "Bearing",
         "Motor",
         "Horn",
-        ...(rails ? ["Clamp"] : []),
+        ...(rails ? ["Clamp", "Axis"] : []),
       ],
       [
         "کلی",
@@ -666,7 +713,7 @@ function language() {
         "یاتاقان",
         "سروو",
         "دسته",
-        ...(rails ? ["بست"] : []),
+        ...(rails ? ["بست", "محور"] : []),
       ],
     ),
     (i) => {
@@ -690,7 +737,7 @@ $("lang").onclick = () => {
 $("reset").onclick = () => {
   $("tilt").value = $("explode").value = 0;
   if (rails) $("lift").value = 0;
-  $("gap").value = rails ? 184.49 : 193.12;
+  $("gap").value = 193.12;
   focus(-1);
   update();
   pose(0);
@@ -700,7 +747,7 @@ $("measured").onclick = () => {
   update();
 };
 $("nominal").onclick = () => {
-  $("gap").value = rails ? 184.49 : 193.12;
+  $("gap").value = 193.12;
   update();
 };
 for (const k of ["tilt", "explode", "gap"]) $(k).oninput = update;
@@ -714,6 +761,7 @@ if (rails) {
   for (const name of ["tilt", "explode"])
     $(name).oninput = () => {
       $("lift").value = 0;
+      if (active === 7 && name === "explode") pose(0);
       update();
     };
 }
@@ -732,7 +780,11 @@ canvas.onclick = (e) => {
     ),
     camera,
   );
-  const hit = ray.intersectObjects(items, false)[0];
+  if (active === 7) return;
+  const hit = ray.intersectObjects(
+    items.filter((m) => m.parent.visible),
+    false,
+  )[0];
   let id = hit?.object.parent.userData.id ?? -1;
   focus(id === selected ? -1 : id);
 };
