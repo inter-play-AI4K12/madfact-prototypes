@@ -14,8 +14,12 @@ if (rails) {
   document.querySelector("header strong").textContent = "MADFACT / 04";
   $("gap").value = 193.12;
   $("other").href = "../portrait/";
-  $("zip").href = "MadFACT-rails.zip";
-  $("pdf").href = "Fit.txt";
+  $("zip").href = "MadFACT-rails.zip?v=5";
+  $("zip").insertAdjacentHTML(
+    "beforebegin",
+    '<a id="leftFile" download href="Left-bearing.stl?v=5"></a> · <a id="rightFile" download href="Right-drive.stl?v=5"></a><br>',
+  );
+  $("pdf").href = "Fit.txt?v=5";
   $("controls").insertAdjacentHTML(
     "beforebegin",
     '<label style="padding:8px 20px;background:#132535"><span id="motion"></span><output id="phase"></output><input type="range" min="0" max="100" value="0" id="lift"></label>',
@@ -169,7 +173,8 @@ function guide(parent, a, b, move = false) {
   parent.add(l);
   guides.push({ l, move });
 }
-guide(rotor, [-131, 0, 0], [-291, 0, 0], true);
+if (rails) guide(rotor, [-122, 0, 0], [-298, 0, 0]);
+else guide(rotor, [-131, 0, 0], [-291, 0, 0], true);
 guide(rotor, [88, 0, 0], [207, 0, 0]);
 for (const y of [25, 30]) guide(rotor, [60, y, 0], [150, y, 0]);
 if (!rails)
@@ -212,36 +217,52 @@ async function build() {
   }
   group(1, true, -108, 0, 0, true);
   ring(-112.87, 0, 0, 11, 6, 16, steel);
-  group(2, true, -67);
-  shaft = pin(0, 0, 0, 6, 1, metal);
-  group(2, true, -154, 0, 0, true);
-  ring(-128, 0, 0, 15, 6, 10, metal);
-  box(-128, 0, 0, 10.1, 0.6, 29, steel);
-  for (let s of [-1, 1]) pin(-128, 3, 10 * s, 2.4, 7, ink, "y", 6);
+  if (rails) {
+    group(2, true, -144);
+    ring(-122.67, 0, 0, 8, 1.6, 1.2, orange);
+    group(2, true, -179);
+    pin(-117.27, 0, 0, 1.5, 12, steel);
+    pin(-124.77, 0, 0, 2.75, 3, metal);
+    pin(-126.29, 0, 0, 1.45, 0.1, ink, "x", 6);
+  } else {
+    group(2, true, -67);
+    shaft = pin(0, 0, 0, 6, 1, metal);
+    group(2, true, -154, 0, 0, true);
+    ring(-128, 0, 0, 15, 6, 10, metal);
+    box(-128, 0, 0, 10.1, 0.6, 29, steel);
+    for (let s of [-1, 1]) pin(-128, 3, 10 * s, 2.4, 7, ink, "y", 6);
+  }
   if (rails) {
     group(3, true, -36);
-    printed(bridge, cyan, -97.25, -135, -15, 0, 0);
+    printed(bridge, cyan, -122.07, -135, -10, 0, 0);
     group(5, true, 36);
     printed(hook, orange, 69, -135, -10, 0, 0);
+    for (const sign of [-1, 1])
+      for (const face of [-1, 1]) {
+        group(11, true, 36 * sign, 0, face * 16);
+        box(sign * 79.75, 0, face * 3.9, 4, 240, 0.5, 0xaccae2);
+      }
     for (const sign of [-1, 1])
       for (const y of [-128.5, 128.5]) {
         const x = sign * 77;
         group(9, true, 36 * sign, 0, 39).userData.gate = y > 0 ? 1 : 0;
-        pin(x, y, 21.8, 1.5, 20, metal, "z");
+        pin(x, y, 19.3, 1.5, 25, metal, "z");
         pin(x, y, 33.3, 2.8, 3, ink, "z", 6);
         group(9, true, 36 * sign, 0, -32).userData.gate = y > 0 ? -1 : 0;
-        pin(x, y, 13.75, 3.2, 2.5, metal, "z", 6);
+        pin(x, y, 13, 3.2, 4, metal, "z", 6);
         group(9, true, 36 * sign, Math.sign(y) * 30, 0).userData.sleeve = y > 0;
-        pin(x, y, 24.15, 3, 7.3, 0x455c70, "z");
+        pin(x, y, 24.15, 3, 8.15, 0x455c70, "z");
       }
   } else {
     group(3, true);
     printed(bridge, cyan, -88.25, 42, -15, Math.PI / 2, 0);
   }
-  group(3, true, rails ? -36 : 0, 0, -36);
-  pin(rails ? -92 : -75.25, -2, -10.6, 1.5, 30, metal, "y");
-  pin(rails ? -92 : -75.25, 12.5, -10.6, 2.8, 3, ink, "y");
-  pin(rails ? -92 : -75.25, -12.4, -10.6, 3, 2.8, metal, "y", 6);
+  if (!rails) {
+    group(3, true, 0, 0, -36);
+    pin(-75.25, -2, -10.6, 1.5, 30, metal, "y");
+    pin(-75.25, 12.5, -10.6, 2.8, 3, ink, "y");
+    pin(-75.25, -12.4, -10.6, 3, 2.8, metal, "y", 6);
+  }
   group(4, true, 0, 0, 158);
   box(0, 0, 24.15, 164.3, 249.3, 7.1, 0x687c90, 3.4);
   box(0, 0, 24.15, 164, 249, 7.2, 0x111924, 3);
@@ -333,7 +354,7 @@ async function build() {
     pin(rails ? 84.65 : 81.25, y, 0, 2.35, 3, ink, "x", 6);
   }
   if (rails) {
-    group(10, false).visible = active === 7;
+    group(12, false).visible = active === 7;
     pin(87, 0, 0, 4.2, 1, orange);
     pin(88, 0, 0, 1.7, 1, ink);
     box(87, 0, 0, 1, 0.48, 250, orange);
@@ -413,18 +434,17 @@ function data() {
   const d = originalData();
   if (!rails) return d;
   d[2] = [
-    tr("Stub & collar", "شفت و بست"),
+    tr("Axle retainer", "مهار محور"),
     tr(
-      "Pass a short Ø12 shaft through the left bearing into the split socket. Lock the collar clear of the housing.",
-      "شفت کوتاه ۱۲ را از یاتاقان چپ وارد ریل کن و بست را بیرون یاتاقان ببند.",
+      "Tap the 2.5 mm pilot M3 × 0.5. Insert the axle through the bearing, then secure a 16 mm washer with an M3 × 12 screw. Keep the washer clear of the housing.",
+      "سوراخ ۲٫۵ را با قلاویز M3 گام ۰٫۵ رزوه کن. محور را از یاتاقان عبور بده، سپس واشر ۱۶ و پیچ M3 به طول ۱۲ را ببند. واشر نباید به بدنه گیر کند.",
     ),
-    "collars",
   ];
   d[3] = [
-    tr("Left rail", "ریل چپ"),
+    tr("Left rail + axle", "ریل چپ و محور"),
     tr(
-      "The teal rail has a 12.3 mm socket. Use an M3 × 30 pinch screw and nut to grip the shaft.",
-      "سوکت ریل سبز ۱۲٫۳ میلی‌متر است. با پیچ M3 به طول ۳۰ و مهره شفت را محکم کن.",
+      "The 11.9 mm axle is printed with the rail. Its shoulder limits outward rail movement. Check free rotation and axial play with a dummy.",
+      "محور ۱۱٫۹ همراه ریل چاپ می‌شود. پله روی محور حرکت ریل را محدود می‌کند. لقی و چرخش را با ماکت بررسی کن.",
     ),
   ];
   d[4] = [
@@ -465,8 +485,22 @@ function data() {
   d[9] = [
     tr("End clamps ×4", "چهار بست انتهایی"),
     tr(
-      "Each end uses a sleeved M3 × 20 screw and nut beyond the tablet edge. Remove the top pair to slide in. Snug only against soft pads.",
-      "دو پیچ بالایی را برای ورود تبلت باز کن. هر انتها یک پیچ M3 به طول ۲۰ با روکش نرم و مهره دارد. روی شیشه فشار نده.",
+      "Four sleeved M3 × 25 screws and locknuts block sliding at both ends. Remove the top pair for insertion. Avoid squeezing the glass.",
+      "چهار پیچ M3 به طول ۲۵ با روکش و مهره قفل‌دار نصب کن. برای ورود تبلت دو پیچ بالا را بردار. روی شیشه فشار نده.",
+    ),
+  ];
+  d[10] = [
+    tr("Shoulder", "پله محور"),
+    tr(
+      "The bearing sits between the printed shoulder and the retaining washer. The nominal 18.4 mm space allows 1.2 mm per side around the modeled 16 mm bearing.",
+      "یاتاقان بین پله محور و واشر قرار می‌گیرد. فاصله ۱۸٫۴ میلی‌متر است و در مدل از هر طرف ۱٫۲ میلی‌متر آزاد است.",
+    ),
+  ];
+  d[11] = [
+    tr("Soft pads ×4", "چهار نوار نرم"),
+    tr(
+      "Apply one 0.5 × 4 × 240 mm strip per channel face, including adhesive. The remaining 7.3 mm opening leaves 0.2 mm total nominal clearance.",
+      "روی هر سطح شیار یک نوار ۰٫۵ در ۴ در ۲۴۰ میلی‌متر با احتساب چسب قرار بده. فاصله باقی‌مانده ۷٫۳ میلی‌متر است.",
     ),
   ];
   return d;
@@ -482,6 +516,7 @@ const poses = [
 if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
 if (rails) poses.push([[1, 0, 0], [0, 0, 0], 310]);
 if (rails) poses[4] = [[-0.66, 0.18, 1], [125, -18, 0], 126];
+if (rails) poses.push([[-0.65, 0.35, 1], [-118, 0, 0], 82]);
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
     e = +$("explode").value / 100;
@@ -500,7 +535,7 @@ function fit() {
 function showAxis(i) {
   for (const p of groups)
     p.visible =
-      i === 7 ? [4, 10].includes(p.userData.id) : p.userData.id !== 10;
+      i === 7 ? [4, 12].includes(p.userData.id) : p.userData.id !== 12;
   for (const m of items)
     if (m.parent.userData.id === 4)
       m.material.emissive.set(i === 7 ? 0x368486 : 0);
@@ -541,19 +576,19 @@ function focus(id, change = true) {
   );
   for (const m of items) {
     const d = m.parent.userData.id,
-      fade = id >= 0 && id !== d;
+      fade = id >= 0 && (id === 10 ? d !== 3 : id !== d);
     m.material.transparent = fade;
     m.material.opacity = fade ? 0.16 : 1;
     m.material.depthWrite = !fade;
     m.material.emissive.set(id === d ? 0x242117 : 0);
   }
-  if (change && id >= 0) pose([0, 3, 3, 1, 0, 1, 4, 4, 5, 6][id]);
+  if (change && id >= 0) pose([0, 3, 8, 1, 0, 1, 4, 4, 5, 6, 3, 6][id]);
 }
 function update() {
   const a = +$("tilt").value,
     e = +$("explode").value / 100,
     g = +$("gap").value,
-    dx = 193.12 - (rails ? Math.max(191.12, g) : g);
+    dx = 193.12 - (rails ? Math.min(194.32, Math.max(191.92, g)) : g);
   if (rails) {
     const value = +$("lift").value;
     const previous = lift;
@@ -601,22 +636,25 @@ function update() {
   $("ag").textContent = g.toFixed(2) + " mm";
   const fmt = (n) => n.toFixed(1);
   if (rails) {
-    const clearance = fmt(Math.abs(g - 185.5));
-    $("readout").textContent = tr(
-      "Post gap 205.74 mm · Centered assembly 185.5 mm. " +
-        clearance +
-        (g < 185.5 ? " mm overlap." : " mm clearance.") +
-        (g < 191.12
-          ? " Preview limited to 191.12 mm to keep the bearing foot on the post."
-          : ""),
-      "دهانه پایه‌ها ۲۰۵٫۷۴ و عرض مجموعه ۱۸۵٫۵ میلی‌متر. " +
-        clearance +
-        (g < 185.5 ? " میلی‌متر تداخل." : " میلی‌متر فضای آزاد.") +
-        (g < 191.12
-          ? " برای قرارگیری کامل یاتاقان، حداقل فاصله در مدل ۱۹۱٫۱۲ است."
-          : ""),
-    );
-    $("readout").style.color = g < 191.12 ? "#ffbb79" : "";
+    const ok = Math.abs(g - 193.12) < 1.19999;
+    $("readout").textContent = ok
+      ? tr(
+          "Bearing clearance   •   Shoulder " +
+            (g - 191.92).toFixed(2) +
+            " mm   /   Washer " +
+            (194.32 - g).toFixed(2) +
+            " mm. Verify against your bearing.",
+          "فاصله تا پله " +
+            (g - 191.92).toFixed(2) +
+            " و تا واشر " +
+            (194.32 - g).toFixed(2) +
+            " میلی‌متر. با یاتاقان خودت بررسی کن.",
+        )
+      : tr(
+          "Interference. Preview stops at contact. Reposition the bearing to the 193.12 mm target and check the actual inner ring.",
+          "تداخل قطعات. نمایش در محل برخورد متوقف شد. یاتاقان را برای فاصله ۱۹۳٫۱۲ تنظیم و حلقه داخلی را بررسی کن.",
+        );
+    $("readout").style.color = ok ? "" : "#ffbb79";
   } else
     $("readout").textContent = tr(
       (rails
@@ -676,6 +714,11 @@ function language() {
     zip: ["Download print kit", "دانلود فایل‌های چاپ"],
     pdf: ["Fit sheet (EN)", "نقشه انگلیسی"],
   };
+  if (rails) {
+    labels.nominal = ["Center bearing", "مرکز یاتاقان"];
+    labels.leftFile = ["Left STL", "ریل چپ"];
+    labels.rightFile = ["Right STL", "ریل راست"];
+  }
   labels.other = rails ? ["Bridge V1", "پل قبلی"] : ["Two rails V2", "دو ریل"];
   if (rails)
     Object.assign(labels, {
@@ -683,8 +726,8 @@ function language() {
       sub: ["DIRECT DRIVE / V2", "اتصال مستقیم / ۲"],
       title: ["Centered rails", "ریل‌های محور مرکزی"],
       intro: [
-        "The pivot passes through the tablet center. Choose Axis and move Tilt to check it.",
-        "محور از مرکز تبلت می‌گذرد. نمای محور را انتخاب کن و زاویه را تغییر بده.",
+        "Two prints, one centered pivot. Open Retainer and drag Explode to see the washer and screw.",
+        "دو قطعه چاپی با محور مرکزی. نمای واشر را باز کن و لغزنده جداسازی را حرکت بده.",
       ],
       warning: [
         "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Check the recessed mount before cutting.",
@@ -704,7 +747,7 @@ function language() {
         "Bearing",
         "Motor",
         "Horn",
-        ...(rails ? ["Clamp", "Axis"] : []),
+        ...(rails ? ["Clamp", "Axis", "Retainer"] : []),
       ],
       [
         "کلی",
@@ -713,7 +756,7 @@ function language() {
         "یاتاقان",
         "سروو",
         "دسته",
-        ...(rails ? ["بست", "محور"] : []),
+        ...(rails ? ["بست", "محور", "واشر"] : []),
       ],
     ),
     (i) => {

@@ -3,13 +3,13 @@ X along shaft, Y along tablet, Z toward screen. Origin on rear tablet seat."""
 from manifold3d import Manifold as M
 import numpy as np, trimesh
 W=165.5 # inner width
-H=250.5 # inner length
+tip=-122.07 # 1.20 mm past the reference bearing face
 gap=8.3
 a=W/2
 b=a+5.5
-end=H/2
+
 ax=gap/2
-bore=12.3
+pin_diameter=11.9
 def box(x,X,y,Y,z,Z):
  return M.cube((X-x,Y-y,Z-z)).translate((x,y,z))
 def drill(d,p,q,y,z,axis=0):
@@ -29,10 +29,21 @@ def write(name,m):
  print(name,np.round(mesh.extents,2))
 # All sockets and screws stay outside the tablet channel.
 def bearing_rail():
- m=rail().mirror((1,0,0))+box(-97.25,-a,-11,11,ax-15,ax+10)
- m-=drill(bore,-98,-85.25,0,ax)
- m-=box(-98,-85.25,-.85,.85,ax-16,ax)
- return m-drill(3.5,-13,13,-92,ax-10.6,1)
+ # Pin and rail are one part. Quarter-circle fillet at the root.
+ r=pin_diameter/2
+ f=2.0
+ m=rail().mirror((1,0,0))+box(-b,-a,-11,11,ax-10,ax+10)
+ profile=[(tip,0),(tip,r-.55),(tip+.55,r)]
+ profile.extend([(-103.67,r),(-103.67,8)])
+ for t in np.linspace(0,np.pi/2,21):
+  profile.append((-b-f+f*np.sin(t),8+f*(1-np.cos(t))))
+ profile.extend([(-b+.3,8+f),(-b+.3,0)])
+ from manifold3d import CrossSection
+ pin=CrossSection([[(rad,x) for x,rad in profile]]).revolve(96).rotate((0,90,0)).translate((0,0,ax))
+ # Tap M3 x 0.5 after printing. Leave a solid core toward the root.
+ pilot=drill(2.5,tip-1,tip+16,0,ax)
+ lead=M.cylinder(.55,1.8,1.25,quality=80).rotate((0,90,0)).translate((tip,0,ax))
+ return (m+pin)-pilot-lead
 def drive_rail():
  m=rail()+box(a,b,-10,42,ax-10,ax+10)
  m-=drill(11,b-3,b+1,0,ax)
@@ -40,7 +51,7 @@ def drive_rail():
  return m-slot(a-1,a+3.4,15,36,ax,6.4)
 def rail():
  # continuous flanges, with two relieved runs for side controls
- m=box(69,b,-135,135,-5,0)+box(a-4,b,-135,135,gap,gap+3.5)
+ m=box(69,b,-135,135,-5,0)+box(a-5.5,b,-135,135,gap,gap+3.5)
  for lo,hi in [(-100,-92),(-42,42),(92,100)]:
   m+=box(a,b,lo,hi,-5,gap+3.5)
  for sign in [-1,1]:
@@ -52,13 +63,30 @@ left=bearing_rail()
 right=drive_rail()
 # Dummy sweeps vertically through both rails with upper stops removed.
 path=box(-82.15,82.15,-124.65,394.65,.6,7.7)
-stub=drill(12,-137,-85.75,0,ax)
+bearing=drill(38,-120.87,-104.87,0,ax)-drill(12,-121,-104,0,ax)
 fasteners=drill(7.6,86.5,89.5,0,ax)
 for y in [25,30]:
  fasteners+=drill(4.7,83.15,86.15,y,ax)+drill(3,86.15,92.15,y,ax)
-for item in [left,right,stub,fasteners]:
- assert (item^path).volume()<1e-6
-assert (left^stub).volume()<1e-6 and (right^fasteners).volume()<1e-6
+# Verify continuous insertion clearance for a rectangular bare device.
+pads=[]
+for side in (-1,1):
+ for z in (0,gap-.5):
+  x=side*79.75
+  pads.append(box(x-2,x+2,-120,120,z,z+.5))
+assert all((part^path).volume()<1e-6 for part in [left,right,bearing,fasteners,*pads])
+assert (left^bearing).volume()<1e-6 and (right^fasteners).volume()<1e-6
 assert abs((.6+7.7)/2-ax)<1e-8
+assert abs(left.bounding_box()[0]-tip)<.001
+assert all((pad^part).volume()<1e-6 for pad in pads for part in (left,right))
+washer=drill(16,tip-1.2,tip,0,ax)-drill(3.2,tip-2,tip+1,0,ax)
+assert (washer^bearing).volume()<1e-6 and (washer^left).volume()<1e-6
+assert (left^drill(2.49,tip-.1,tip+15.9,0,ax)).volume()<1e-6
+dummy=box(-82.15,82.15,-124.65,124.65,.6,7.7)
+for side,part in [(-1,left),(1,right)]:
+ for sign in (-1,1):
+  y=128.5*sign
+  stop=drill(6,.075,8.225,side*77,y,2)+drill(3,-10,11.8,side*77,y,2)
+  assert (stop^part).volume()<1e-6 and (stop^dummy).volume()<1e-6
+  assert (stop^dummy.translate((0,sign*2,0))).volume()>0
 write("Left-bearing",left)
 write("Right-drive",right)

@@ -1,39 +1,53 @@
-MadFACT portrait V2.1 centered  /  Bare Galaxy Tab S4  /  Unpowered fit prototype
+MADFACT / CENTERED TWO-RAIL HOLDER / REV 5
+Fit prototype for the bare Galaxy Tab S4 SM-T830. All dimensions in mm.
+Use these two revisions together. Each is 270 long. Print one of each at
+100% scale. Left-bearing includes the axle. No separate steel shaft, shaft
+collar or pinch screw is used. Right-drive bolts to the existing horn.
 
-Print one Left-bearing.stl and one Right-drive.stl at 100% in millimeters.
-Each rail is 270 mm long. Check bed space, support for overhangs and
-slot finish before printing. The source file requires manifold3d, numpy
-and trimesh. Run it from this folder to regenerate both solids.
+PRINT AND PREP
+Keep the axle parallel to the bed. Use supports as needed, multiple walls
+and solid material throughout the axle, shoulder and root. Inspect the sliced
+layers, clean the channels and reject cracks or poor layer bonding.
+The left axle is 11.9 OD. Clean the 2.5 axial pilot and tap M3 x 0.5
+after printing. Pilot depth 16. Provide at least 11 full mm of thread
+for the 12 long screw through the 1.2 washer. Check for bottoming.
+Do not force the screw or rely on damaged plastic threads.
 
-Tablet 164.3 x 249.3 x 7.1 mm. Channel 8.3 mm. Nominal inside span
-165.5 mm. Overall width with shaft socket 185.5 mm. Axis crosses
-the middle of the tablet, 124.65 mm from either end and 3.55 mm from
-either face. The two post faces are 102.87 mm either side of center.
-The 180.34 mm hardware gap is too small. The model uses 193.12 mm.
-Reposition the bearing outward on the post as needed, keeping its
-foot supported. Do not squeeze the rails to fit.
-Use soft contact pads and a 7.1 mm dummy first. Check edge switches.
-The two rails depend on the frame to keep them spaced and parallel.
-Upright servo, shaft at top. Lower ear screws into the inside post face.
-The trial body recess extends 43.63 mm into the post, 22 mm wide
-and 12 mm down. The mounting ear sits in a shallower step 8.63 mm
-into the post and 21 mm down from the top. Never cut from these estimates. Check the actual ear holes,
-body, wood edge distances and wire exit. Brace the case against twist.
-With equal posts match the 19 mm bearing rise. A 33 mm shaft height
-would need roughly 14 mm under the bearing or a lower servo mount.
+LEFT / BEARING
+Use an M3 x 12 screw with a flat metal washer (16 OD, 3.2 ID, 1.2 thick).
+Pass the axle through the 12 bore and fit the washer outside. The washer
+seats against the pin end. It must clear the stationary housing. The molded
+shoulder limits motion the other way. Keep set screws from gouging the pin.
+The nominal space between shoulder and washer is 18.4. The model assumes
+a 16 wide bearing centered in that gap. Check both faces of the actual
+rotating ring, including projections. Confirm free rotation and retention.
+Target horn face to near bearing face 193.12. The rough 180.34 measurement
+will not fit. Reposition the bearing before drilling. Keep the foot supported.
 
-1. Fit the left socket to the 12 mm shaft with an M3 x 30 pinch bolt
-   and nut. The blind socket is 12 mm deep. Keep the stub clear of
-   the bottom. Lock the collar outside the bearing. Use two screws
-   matching the horn threads. Model assumes heads no larger than
-   4.7 mm diameter x 3 mm high at 5 mm spacing. Check that both
-   heads are recessed below the slot and cannot touch the glass.
-2. Support the rails upright and parallel. Fit both lower end stops.
-   Each stop uses an M3 x 20 screw through the two ears, a soft sleeve
-   over its shank (6 mm OD, 7.3 mm long) and a nut behind the rail.
-3. Slide the dummy down from the top. Fit the two upper stops the same
-   way. Gently snug the padded jaws. No metal should touch the tablet.
-   Check nut engagement, bezel pressure and slipping. Never force the fit.
-4. Keep power off. The tablet would transmit twist between the rails.
-   Fit, printed strength, grip and clearance under load are unverified.
-   Never run the free-servo sweep on the connected assembly.
+RIGHT / DRIVE
+Use BOTH tapped horn holes. The 3.6 slot covers nominal 15 to 36 radii.
+The model assumes 25 and 30 radii and two screws with heads 4.7 across and
+3 high, with 6 under the head. Check actual pitch, spacing and engagement.
+Use compatible heads that seat fully in the 6.4 wide, 3.4 deep recess without
+touching each other. Verify the heads stay below the sliding surface.
+Align the upright servo output and bearing with the tablet center, 124.65
+from the tablet ends and 3.55 from either face. Secure the lower ear on
+the inside post face and brace the case. Wood recesses are illustrative only.
+
+TABLET
+Apply four soft strips, 4 wide x 240 long x 0.5 thick including adhesive,
+one on each front and rear lip, centered lengthwise about 3 from the side
+wall. Keep the control buttons clear. Bare slot 8.3, padded slot 7.3.
+Fit four M3 x 25 bolts with locknuts, one at each rail end. Over each bolt
+use a smooth spacer with a soft exterior (6 OD, 3.2 bore, 8.15 long).
+The spacers act as stops. Do not compress the glass. Fit the lower two
+first. Slide a 164.3 x 249.3 x 7.1 dummy down both rails and install the
+top pair. Check nut engagement, edge clearance and escape in all directions.
+Keep the inside faces 165.5 apart and parallel.
+
+VALIDATION
+Geometric fit only. The axle, thread, rails and mount have not been load
+tested. Use a tethered 500 g dummy over a padded surface with power off
+first. Test sideways pull, slipping, twisting, binding, cracking and creep.
+Do not mount the real tablet until retention is physically verified. Use
+an independent safety tether. Never run the unloaded sweep on the assembly.
