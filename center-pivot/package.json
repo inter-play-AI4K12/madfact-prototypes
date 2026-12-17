@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "esbuild assembly.js --bundle --format=esm --minify --outfile=dist/assembly.js && cp index.html dist/ && cp -R photos geometry portrait dist/ && esbuild portrait.js --bundle --format=esm --minify --outfile=dist/portrait/app.js"
+    "build": "esbuild assembly.js --bundle --format=esm --minify --outfile=dist/assembly.js && cp index.html dist/ && cp -R photos geometry portrait rails dist/ && cp portrait/index.html dist/rails/index.html && esbuild portrait.js --bundle --format=esm --minify --outfile=dist/portrait/app.js"
   },
   "dependencies": {
     "three": "0.187.0"

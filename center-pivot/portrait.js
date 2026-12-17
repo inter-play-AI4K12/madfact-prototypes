@@ -5,6 +5,20 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 const $ = (s) => document.getElementById(s),
   v = (...args) => new T.Vector3(...args),
   canvas = $("scene");
+const rails = location.pathname.split("/").includes("rails");
+let lift = 0,
+  unlock = 0;
+if (rails) {
+  document.title = "MadFACT · Two-rail holder";
+  document.querySelector("header strong").textContent = "MADFACT / 04";
+  $("other").href = "../portrait/";
+  $("zip").href = "MadFACT-rails.zip";
+  $("pdf").href = "Fit.txt";
+  $("controls").insertAdjacentHTML(
+    "beforebegin",
+    '<label style="padding:8px 20px;background:#132535"><span id="motion"></span><output id="phase"></output><input type="range" min="0" max="100" value="0" id="lift"></label>',
+  );
+}
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-300, 300, 300, -300, 1, 4000);
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -153,18 +167,20 @@ function guide(parent, a, b, move = false) {
 guide(rotor, [-131, 0, 0], [-291, 0, 0], true);
 guide(rotor, [88, 0, 0], [207, 0, 0]);
 for (const y of [25, 30]) guide(rotor, [60, y, 0], [150, y, 0]);
-for (const y of [20, 34, -20, -34]) {
-  guide(rotor, [32, y, 17], [32, y, 61]);
-  guide(rotor, [32, y, 8], [32, y + Math.sign(y) * 45, -64]);
-}
+if (!rails)
+  for (const y of [20, 34, -20, -34]) {
+    guide(rotor, [32, y, 17], [32, y, 61]);
+    guide(rotor, [32, y, 8], [32, y + Math.sign(y) * 45, -64]);
+  }
 guide(scene, [-113, -19, 0], [-113, -61, 0], true);
 guide(scene, [123, -10, 0], [123, -65, 0]);
 async function build() {
   const loader = new STLLoader();
   const [bridge, hook, pad] = await Promise.all(
-    ["01_bridge", "02_end_hook_print_two", "06_servo_fit_shim"].map((n) =>
-      loader.loadAsync("./" + n + ".stl"),
-    ),
+    (rails
+      ? ["Left-bearing", "Right-drive"]
+      : ["01_bridge", "02_end_hook_print_two", "06_servo_fit_shim"]
+    ).map((n) => loader.loadAsync("./" + n + ".stl")),
   );
   group(0, false, 0, -64);
   wood(0, -243.9, 0, 415, 18, 278);
@@ -187,9 +203,27 @@ async function build() {
   ring(-128, 0, 0, 15, 6, 10, metal);
   box(-128, 0, 0, 10.1, 0.6, 29, steel);
   for (let s of [-1, 1]) pin(-128, 3, 10 * s, 2.4, 7, ink, "y", 6);
-  group(3, true);
-  printed(bridge, cyan, -88.25, 42, -15, Math.PI / 2, 0);
-  group(3, true, 0, 0, -36);
+  if (rails) {
+    group(3, true, -36);
+    printed(bridge, cyan, -88.25, -135, -15, 0, 0);
+    group(5, true, 36);
+    printed(hook, orange, 69, -135, -13, 0, 0);
+    for (const sign of [-1, 1])
+      for (const y of [-128.5, 128.5]) {
+        const x = sign * 77;
+        group(9, true, 36 * sign, 0, 39).userData.gate = y > 0 ? 1 : 0;
+        pin(x, y, 21.8, 1.5, 20, metal, "z");
+        pin(x, y, 33.3, 2.8, 3, ink, "z", 6);
+        group(9, true, 36 * sign, 0, -32).userData.gate = y > 0 ? -1 : 0;
+        pin(x, y, 13.75, 3.2, 2.5, metal, "z", 6);
+        group(9, true, 36 * sign, Math.sign(y) * 30, 0).userData.sleeve = y > 0;
+        pin(x, y, 24.15, 3, 7.3, 0x455c70, "z");
+      }
+  } else {
+    group(3, true);
+    printed(bridge, cyan, -88.25, 42, -15, Math.PI / 2, 0);
+  }
+  group(3, true, rails ? -36 : 0, 0, -36);
   pin(-75.25, -2, -10.6, 1.5, 30, metal, "y");
   pin(-75.25, 12.5, -10.6, 2.8, 3, ink, "y");
   pin(-75.25, -12.4, -10.6, 3, 2.8, metal, "y", 6);
@@ -221,31 +255,35 @@ async function build() {
   });
   pin(0, 118, 27.8, 2.2, 0.5, steel, "z");
   pin(0, 110, 20, 5.7, 1.4, ink, "z");
-  for (let s of [-1, 1]) {
-    group(5, true, 0, 45 * s, -45);
-    const h = printed(hook, orange, 46, 11, 8, 0, -Math.PI / 2);
-    if (s < 0) {
-      h.rotation.order = "ZYX";
-      h.rotation.z = Math.PI;
-      h.position.set(18, -11, 8);
+  if (!rails)
+    for (let s of [-1, 1]) {
+      group(5, true, 0, 45 * s, -45);
+      const h = printed(hook, orange, 46, 11, 8, 0, -Math.PI / 2);
+      if (s < 0) {
+        h.rotation.order = "ZYX";
+        h.rotation.z = Math.PI;
+        h.position.set(18, -11, 8);
+      }
+      for (let y of [20, 34]) {
+        group(5, true, 0, 0, 42);
+        pin(32, s * y, 8, 1.5, 16, metal, "z");
+        pin(32, s * y, 17.5, 2.8, 3, ink, "z");
+        group(5, true, 0, s * 45, -72);
+        pin(32, s * y, 6.6, 3.1, 2.8, metal, "z", 6);
+      }
     }
-    for (let y of [20, 34]) {
-      group(5, true, 0, 0, 42);
-      pin(32, s * y, 8, 1.5, 16, metal, "z");
-      pin(32, s * y, 17.5, 2.8, 3, ink, "z");
-      group(5, true, 0, s * 45, -72);
-      pin(32, s * y, 6.6, 3.1, 2.8, metal, "z", 6);
-    }
-  }
   group(6, false, 108, -23);
-  printed(pad, cyan, 102.87, -19, -37, 0, 0).rotation.set(0, 0, 0);
-  // Orient the pad length along the wood depth.
-  const shim = part.children[0];
-  shim.geometry = pad
-    .clone()
-    .applyMatrix4(
-      new T.Matrix4().makeBasis(v(0, 0, 1), v(1, 0, 0), v(0, 1, 0)),
-    );
+  if (rails) wood(122.87, -14.5, 0, 40, 9, 74);
+  else {
+    printed(pad, cyan, 102.87, -19, -37, 0, 0).rotation.set(0, 0, 0);
+    // Orient the pad length along the wood depth.
+    const shim = part.children[0];
+    shim.geometry = pad
+      .clone()
+      .applyMatrix4(
+        new T.Matrix4().makeBasis(v(0, 0, 1), v(1, 0, 0), v(0, 1, 0)),
+      );
+  }
   group(7, false, 108, 0);
   box(122.87, 0, -10, 40, 19.9, 40, ink, 1.5);
   box(123, 0, -10, 27, 20, 40.1, red, 1);
@@ -278,7 +316,7 @@ async function build() {
   update();
 }
 const tr = (e, f) => (fa ? f : e);
-const data = () => [
+const originalData = () => [
   [
     tr("Posts & base", "پایه و کف"),
     tr(
@@ -345,6 +383,61 @@ const data = () => [
     ),
   ],
 ];
+function data() {
+  const d = originalData();
+  if (!rails) return d;
+  d[2] = [
+    tr("Stub & collar", "شفت و بست"),
+    tr(
+      "Pass a short Ø12 shaft through the left bearing into the split socket. Lock the collar clear of the housing.",
+      "شفت کوتاه ۱۲ را از یاتاقان چپ وارد ریل کن و بست را بیرون یاتاقان ببند.",
+    ),
+    "collars",
+  ];
+  d[3] = [
+    tr("Left rail", "ریل چپ"),
+    tr(
+      "The teal rail has a 12.3 mm socket. Use an M3 × 30 pinch screw and nut to grip the shaft.",
+      "سوکت ریل سبز ۱۲٫۳ میلی‌متر است. با پیچ M3 به طول ۳۰ و مهره شفت را محکم کن.",
+    ),
+  ];
+  d[4] = [
+    tr("Tab S4", "تبلت"),
+    tr(
+      "Slide a dummy down both padded 8.3 mm channels. Check the bezel, camera and buttons.",
+      "ماکت را از بالا در دو شیار ۸٫۳ میلی‌متری با لایه نرم قرار بده. لبه نمایشگر، دوربین و دکمه‌ها را بررسی کن.",
+    ),
+  ];
+  d[5] = [
+    tr("Right rail", "ریل راست"),
+    tr(
+      "The orange rail turns with the servo. Two screws pass through the rear slot into the metal horn.",
+      "ریل نارنجی با سروو می‌چرخد. دو پیچ از شیار پشت وارد دسته فلزی می‌شوند.",
+    ),
+  ];
+  d[6] = [
+    tr("Wood spacer", "لقمه چوبی"),
+    tr(
+      "Trial 9 mm wood spacer. Align both axis centers and rigidly secure the motor.",
+      "لقمه چوبی ۹ میلی‌متری آزمایشی است. محورها را هم‌راستا و موتور را محکم کن.",
+    ),
+  ];
+  d[8] = [
+    tr("Servo horn", "دسته سروو"),
+    tr(
+      "Align the horn upward at neutral. Check both screw threads and the estimated 25 / 30 mm radii.",
+      "در حالت وسط، دسته رو به بالا باشد. رزوه و شعاع‌های تقریبی ۲۵ و ۳۰ میلی‌متر را بررسی کن.",
+    ),
+  ];
+  d[9] = [
+    tr("End clamps ×4", "چهار بست انتهایی"),
+    tr(
+      "Each end uses a sleeved M3 × 20 screw and nut beyond the tablet edge. Remove the top pair to slide in. Snug only against soft pads.",
+      "دو پیچ بالایی را برای ورود تبلت باز کن. هر انتها یک پیچ M3 به طول ۲۰ با روکش نرم و مهره دارد. روی شیشه فشار نده.",
+    ),
+  ];
+  return d;
+}
 const poses = [
   [[0.57, 0.29, 1], [0, -60, 0], 530],
   [[-0.58, 0.28, -1], [0, -52, 0], 540],
@@ -353,10 +446,12 @@ const poses = [
   [[0.6, 0.45, -1], [108, 0, 0], 155],
   [[-0.83, 0.18, -1], [55, 0, 0], 155],
 ];
+if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
     e = +$("explode").value / 100;
-  span = poses[active][2] + (active >= 3 ? 245 : 255) * e;
+  span =
+    poses[active][2] + (active < 3 ? lift : 0) + (active >= 3 ? 245 : 255) * e;
   const half = (span / 2) * Math.max(1, (active < 3 ? 1 : 1.25) / ratio);
   Object.assign(camera, {
     top: half,
@@ -371,6 +466,7 @@ function pose(i) {
   active = i;
   const [d, t] = poses[i];
   orbit.target.set(...t);
+  if (i < 3) orbit.target.y += lift / 2;
   camera.position.copy(orbit.target).addScaledVector(v(...d).normalize(), 900);
   camera.zoom = 1;
   fit();
@@ -401,13 +497,29 @@ function focus(id, change = true) {
     m.material.depthWrite = !fade;
     m.material.emissive.set(id === d ? 0x242117 : 0);
   }
-  if (change && id >= 0) pose([0, 3, 3, 1, 0, 1, 4, 4, 5][id]);
+  if (change && id >= 0) pose([0, 3, 3, 1, 0, 1, 4, 4, 5, 6][id]);
 }
 function update() {
   const a = +$("tilt").value,
     e = +$("explode").value / 100,
     g = +$("gap").value,
     dx = 193.12 - g;
+  if (rails) {
+    const value = +$("lift").value;
+    const previous = lift;
+    unlock = Math.min(1, value / 20);
+    lift = Math.max(0, value - 20) * 3.375;
+    if (active < 3) {
+      orbit.target.y += (lift - previous) / 2;
+      camera.position.y += (lift - previous) / 2;
+    }
+    $("phase").textContent =
+      value === 0
+        ? tr("Clamped", "بسته")
+        : value <= 20
+          ? tr("Release top pair", "باز کردن بالا")
+          : tr("Lift ", "خروج ") + Math.round(lift) + " mm";
+  }
   rotor.rotation.x = (a * Math.PI) / 180;
   for (const { l, move } of guides) {
     l.visible = e > 0.03;
@@ -420,6 +532,14 @@ function update() {
   groups.forEach((p) => {
     p.position.copy(p.userData.delta).multiplyScalar(e);
     if (p.userData.slide) p.position.x += dx;
+    if (rails) {
+      if (p.userData.id === 4) p.position.y += lift;
+      if (p.userData.gate) p.position.z += unlock * p.userData.gate * 35;
+      if (p.userData.sleeve) p.position.y += Math.max(0, unlock * 2 - 1) * 32;
+      if (p.userData.sleeve)
+        p.position.x +=
+          Math.sign(p.userData.delta.x) * Math.max(0, unlock * 4 - 3) * 20;
+    }
   });
   if (shaft) {
     shaft.scale.y = 77 - dx;
@@ -430,14 +550,16 @@ function update() {
   $("ag").textContent = g.toFixed(2) + " mm";
   const fmt = (n) => n.toFixed(1);
   $("readout").textContent = tr(
-    "Bridge 176.5 mm · Bearing-side clearance " +
+    (rails
+      ? "Rails 176.5 mm · Bearing-side clearance "
+      : "Bridge 176.5 mm · Bearing-side clearance ") +
       fmt(g - 176.5) +
       " mm. Moving the left post gives a wood gap of " +
       fmt(205.74 - dx) +
       " mm and an illustrative " +
       fmt(77 - dx) +
       " mm stub.",
-    "عرض پل ۱۷۶٫۵ و فضای آزاد " +
+    (rails ? "عرض ریل‌ها ۱۷۶٫۵ و فضای آزاد " : "عرض پل ۱۷۶٫۵ و فضای آزاد ") +
       fmt(g - 176.5) +
       " میلی‌متر. با تغییر جای پایه چپ، فاصله چوب‌ها " +
       fmt(205.74 - dx) +
@@ -485,13 +607,45 @@ function language() {
     zip: ["Download print kit", "دانلود فایل‌های چاپ"],
     pdf: ["Fit sheet (EN)", "نقشه انگلیسی"],
   };
+  labels.other = rails ? ["Bridge V1", "پل قبلی"] : ["Two rails V2", "دو ریل"];
+  if (rails)
+    Object.assign(labels, {
+      motion: ["Remove tablet", "خروج تبلت"],
+      sub: ["DIRECT DRIVE / V2", "اتصال مستقیم / ۲"],
+      title: ["Two full-length rails", "دو ریل سرتاسری"],
+      intro: [
+        "Slide the tablet out or reverse to insert. Pick a part to inspect the connection.",
+        "برای ورود یا خروج تبلت از لغزنده استفاده کن. برای بررسی اتصال، قطعه را انتخاب کن.",
+      ],
+      warning: [
+        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The shaft is 24 mm behind the tablet center.",
+        "مدل آزمایشی است. گشتاور از تبلت عبور می‌کند. اول با ماکت بدون برق بررسی کن. محور ۲۴ میلی‌متر عقب‌تر از مرکز تبلت است.",
+      ],
+      pdf: ["Fit notes", "راهنمای انگلیسی"],
+    });
   for (const [k, pair] of Object.entries(labels))
     $(k).textContent = tr(...pair);
   buttons(
     "views",
     tr(
-      ["Overview", "Rear", "Front", "Bearing", "Motor", "Horn"],
-      ["کلی", "پشت", "جلو", "یاتاقان", "سروو", "دسته"],
+      [
+        "Overview",
+        "Rear",
+        "Front",
+        "Bearing",
+        "Motor",
+        "Horn",
+        ...(rails ? ["Clamp"] : []),
+      ],
+      [
+        "کلی",
+        "پشت",
+        "جلو",
+        "یاتاقان",
+        "سروو",
+        "دسته",
+        ...(rails ? ["بست"] : []),
+      ],
     ),
     (i) => {
       focus(-1);
@@ -513,6 +667,7 @@ $("lang").onclick = () => {
 };
 $("reset").onclick = () => {
   $("tilt").value = $("explode").value = 0;
+  if (rails) $("lift").value = 0;
   $("gap").value = 193.12;
   focus(-1);
   update();
@@ -527,6 +682,19 @@ $("nominal").onclick = () => {
   update();
 };
 for (const k of ["tilt", "explode", "gap"]) $(k).oninput = update;
+if (rails) {
+  $("lift").oninput = () => {
+    $("explode").value = $("tilt").value = 0;
+    focus(-1);
+    if (active !== 0) pose(0);
+    update();
+  };
+  for (const name of ["tilt", "explode"])
+    $(name).oninput = () => {
+      $("lift").value = 0;
+      update();
+    };
+}
 let down;
 canvas.onpointerdown = (e) => {
   down = [e.clientX, e.clientY];

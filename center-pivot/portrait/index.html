@@ -60,7 +60,7 @@
     }
     #stage {
       display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
       background: radial-gradient(ellipse at 50% 42%, #334e61, #102030 76%);
       min-height: 0;
     }
@@ -240,6 +240,7 @@
   <header>
     <strong>MADFACT / 03</strong>
     <nav>
+      <a id="other" href="../rails/">Two rails V2</a>
       <a href="../../side-hinge/" id="side">Side hinge</a
       ><a href="../" id="rod">Pushrod</a
       ><a href="../geometry/" id="geo">R2 geometry</a
@@ -293,5 +294,5 @@
       <a href="Portrait-fit.pdf" id="pdf">PDF</a>
     </aside>
   </main>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="../portrait/app.js"></script>
 </html>

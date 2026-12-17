@@ -1,0 +1,25 @@
+MadFACT portrait V2  /  Bare Galaxy Tab S4  /  Unpowered fit prototype
+
+Print one Left-bearing.stl and one Right-drive.stl at 100% in millimeters.
+Each rail is 270 mm long. Check bed space, support for overhangs and
+slot finish before printing. The source file requires manifold3d, numpy
+and trimesh. Run it from this folder to regenerate both solids.
+
+Tablet 164.3 x 249.3 x 7.1 mm. Channel 8.3 mm. Nominal inside span
+165.5 mm and outside span 176.5 mm. Axis 24.15 mm behind tablet center.
+Use soft contact pads and a 7.1 mm dummy first. Check edge switches.
+The two rails depend on the frame to keep them spaced and parallel.
+The servo needs a rigid mount. The 9 mm wood riser is a trial size.
+
+1. Fit the left socket to the 12 mm shaft with an M3 x 30 pinch bolt
+   and nut. Lock the collar outside the bearing. Secure the right slot
+   to the centered horn with two screws that match its threads.
+2. Support the rails upright and parallel. Fit both lower end stops.
+   Each stop uses an M3 x 20 screw through the two ears, a soft sleeve
+   over its shank (6 mm OD, 7.3 mm long) and a nut behind the rail.
+3. Slide the dummy down from the top. Fit the two upper stops the same
+   way. Gently snug the padded jaws. No metal should touch the tablet.
+   Check nut engagement, bezel pressure and slipping. Never force the fit.
+4. Keep power off. The tablet would transmit twist between the rails.
+   Fit, printed strength, grip and clearance under load are unverified.
+   Never run the free-servo sweep on the connected assembly.
