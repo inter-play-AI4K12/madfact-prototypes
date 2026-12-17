@@ -1,4 +1,4 @@
-MADFACT / CENTERED TWO-RAIL HOLDER / REV 5
+MADFACT / CENTERED TWO-RAIL HOLDER / REV 6
 Fit prototype for the bare Galaxy Tab S4 SM-T830. All dimensions in mm.
 Use these two revisions together. Each is 270 long. Print one of each at
 100% scale. Left-bearing includes the axle. No separate steel shaft, shaft
@@ -21,15 +21,27 @@ shoulder limits motion the other way. Keep set screws from gouging the pin.
 The nominal space between shoulder and washer is 18.4. The model assumes
 a 16 wide bearing centered in that gap. Check both faces of the actual
 rotating ring, including projections. Confirm free rotation and retention.
-Target horn face to near bearing face 193.12. The rough 180.34 measurement
+Target horn face to near bearing face 195.12. The rough 180.34 measurement
 will not fit. Reposition the bearing before drilling. Keep the foot supported.
 
 RIGHT / DRIVE
-Use BOTH tapped horn holes. The 3.6 slot covers nominal 15 to 36 radii.
-The model assumes 25 and 30 radii and two screws with heads 4.7 across and
-3 high, with 6 under the head. Check actual pitch, spacing and engagement.
-Use compatible heads that seat fully in the 6.4 wide, 3.4 deep recess without
-touching each other. Verify the heads stay below the sliding surface.
+First try Horn-check-only.stl at 100%. This optional 47 mm test section
+reproduces the joint. It is not part of the assembly. Test with power off.
+The DS3225 drawing gives 24 from shaft center to the far hole.
+https://www.dsservo.com/d_file/DS3225%20datasheet.pdf
+Confirm your actual horn. Nominal hub OD 16, arm width 8, arm thickness 4
+and flared neck are estimates. Pocket depth 2.5, nominal side gap 0.45.
+Confirm the arm sits flat and check clamp hardware and spline clearance.
+Two 3.6 bores at 0 and 24. Leave the adjacent hole unused. Each counterbore
+is 7 across, 3.5 deep with 4 of plastic underneath. Model head 5.5 by 3.
+Fit the horn onto the centered, unpowered servo. The center screw goes
+through the rail and horn into the shaft. Match original thread and preserve
+original engagement, accounting for 4 of plastic and any recessed horn seat.
+The outer screw goes through the rail into the tapped arm. Verify both
+threads and depths directly. The illustrated 14 and 8 lengths are placeholders.
+Check no bottoming, head protrusion, rocking, housing contact or loose horn.
+Do not print the full rail until the trial fits. Do not force the screws.
+The new horn face is 2 farther out than Rev 5. Dry fit before cutting wood.
 Align the upright servo output and bearing with the tablet center, 124.65
 from the tablet ends and 3.55 from either face. Secure the lower ear on
 the inside post face and brace the case. Wood recesses are illustrative only.

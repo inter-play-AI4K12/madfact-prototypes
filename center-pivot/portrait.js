@@ -12,14 +12,14 @@ let lift = 0,
 if (rails) {
   document.title = "MadFACT · Two-rail holder";
   document.querySelector("header strong").textContent = "MADFACT / 04";
-  $("gap").value = 193.12;
+  $("gap").value = rails ? 195.12 : 193.12;
   $("other").href = "../portrait/";
-  $("zip").href = "MadFACT-rails.zip?v=5";
+  $("zip").href = "MadFACT-rails.zip?v=6";
   $("zip").insertAdjacentHTML(
     "beforebegin",
-    '<a id="leftFile" download href="Left-bearing.stl?v=5"></a> · <a id="rightFile" download href="Right-drive.stl?v=5"></a><br>',
+    '<a download href="Horn-check-only.stl?v=6" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=6"></a> · <a id="rightFile" download href="Right-drive.stl?v=6"></a><br>',
   );
-  $("pdf").href = "Fit.txt?v=5";
+  $("pdf").href = "Fit.txt?v=6";
   $("controls").insertAdjacentHTML(
     "beforebegin",
     '<label style="padding:8px 20px;background:#132535"><span id="motion"></span><output id="phase"></output><input type="range" min="0" max="100" value="0" id="lift"></label>',
@@ -176,7 +176,7 @@ function guide(parent, a, b, move = false) {
 if (rails) guide(rotor, [-122, 0, 0], [-298, 0, 0]);
 else guide(rotor, [-131, 0, 0], [-291, 0, 0], true);
 guide(rotor, [88, 0, 0], [207, 0, 0]);
-for (const y of [25, 30]) guide(rotor, [60, y, 0], [150, y, 0]);
+for (const y of (rails ? [24] : [25, 30])) guide(rotor, [60, y, 0], [150, y, 0]);
 if (!rails)
   for (const y of [20, 34, -20, -34]) {
     guide(rotor, [32, y, 17], [32, y, 61]);
@@ -198,15 +198,15 @@ async function build() {
   wood(-147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(0, false, rails ? 128 : 108, -40);
   if (rails) {
-    // Ear back at x=111.5. Seat the case in a shallow open-top pocket.
+    // Ear back at x=113.5. Seat the case in a shallow open-top pocket.
     // Symmetric post faces at ±102.87. Set the lower ear into the inner face.
     wood(147.32, -137.45, 0, 88.9, 194.9, 88.9);
-    wood(151.635, -35.5, 0, 80.27, 9, 88.9);
+    wood(152.635, -35.5, 0, 78.27, 9, 88.9);
     for (const side of [-1, 1])
-      wood(107.185, -35.5, side * 27.725, 8.63, 9, 33.45);
-    wood(169.135, -25, 0, 45.27, 12, 88.9);
+      wood(108.185, -35.5, side * 27.725, 10.63, 9, 33.45);
+    wood(170.135, -25, 0, 43.27, 12, 88.9);
     for (const side of [-1, 1])
-      wood(124.685, -25, side * 27.725, 43.63, 12, 33.45);
+      wood(125.685, -25, side * 27.725, 45.63, 12, 33.45);
   } else wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(1, false, -108, 0, 0, true);
   ring(-112.87, 0, 0, 18.9, 11, 16, metal);
@@ -344,14 +344,25 @@ async function build() {
     ctx.fillText("DS3225MG", 52, 320);
   });
   group(8, true, 58, 0);
-  ring(93, 0, 0, 8, 2, 9.5, metal);
-  box(90.25, 15, 0, 4, 32, 8, metal, 2);
-  pin(90.25, 30, 0, 4, 4, metal);
-  pin(88, 0, 0, 3.8, 3, ink);
-  for (let y of [25, 30]) {
-    group(8, true, -20, 0, 0);
-    pin(rails ? 89.15 : 87.75, y, 0, 1.48, rails ? 6 : 10, steel);
-    pin(rails ? 84.65 : 81.25, y, 0, 2.35, 3, ink, "x", 6);
+  if (rails) {
+    // Reference horn, matching the negative pocket in rails.py.
+    printed(pad, metal, 90.25, -8, -8, 0, 0);
+    for (const [y, length] of [[0, 14], [24, 8]]) {
+      group(8, true, -20);
+      pin(86.25 + length / 2, y, 0, 1.48, length, steel);
+      pin(84.75, y, 0, 2.75, 3, ink);
+      pin(83.21, y, 0, 1.4, 0.1, steel, "x", 6);
+    }
+  } else {
+    ring(93, 0, 0, 8, 2, 9.5, metal);
+    box(90.25, 15, 0, 4, 32, 8, metal, 2);
+    pin(90.25, 30, 0, 4, 4, metal);
+    pin(88, 0, 0, 3.8, 3, ink);
+    for (let y of [25, 30]) {
+      group(8, true, -20, 0, 0);
+      pin(87.75, y, 0, 1.48, 10, steel);
+      pin(81.25, y, 0, 2.35, 3, ink, "x", 6);
+    }
   }
   if (rails) {
     group(12, false).visible = active === 7;
@@ -457,8 +468,8 @@ function data() {
   d[5] = [
     tr("Right rail", "ریل راست"),
     tr(
-      "The orange rail turns with the servo. Seat two low-profile screw heads below the channel face before sliding in the tablet.",
-      "ریل نارنجی با سروو می‌چرخد. سر هر دو پیچ باید پایین‌تر از سطح شیار باشد.",
+      "The 2.5 mm pocket locates the arm. Each recessed screw has 4 mm of plastic under its head. Check the heads sit below the tablet channel.",
+      "عمق جای دسته ۲٫۵ و ضخامت زیر سر پیچ‌ها ۴ میلی‌متر است. سر پیچ‌ها نباید وارد شیار تبلت شوند.",
     ),
   ];
   d[6] = [
@@ -478,8 +489,8 @@ function data() {
   d[8] = [
     tr("Servo horn", "دسته سروو"),
     tr(
-      "Align the horn upward at neutral. Check both screw threads and the estimated 25 / 30 mm radii.",
-      "در حالت وسط، دسته رو به بالا باشد. رزوه و شعاع‌های تقریبی ۲۵ و ۳۰ میلی‌متر را بررسی کن.",
+      "One screw goes through the center into the output shaft. Use the far hole at 24 mm for the arm screw. Leave the adjacent hole empty. Check threads, depth and pocket fit on the test piece first.",
+      "پیچ وسط به شفت و پیچ دوم به سوراخ دورتر در شعاع ۲۴ میلی‌متر بسته می‌شود. سوراخ مجاور خالی بماند. اول عمق و رزوه و جای دسته را با قطعه آزمایشی بررسی کن.",
     ),
   ];
   d[9] = [
@@ -513,6 +524,7 @@ const poses = [
   [[0.6, 0.45, -1], [108, 0, 0], 155],
   [[-0.83, 0.18, -1], [55, 0, 0], 155],
 ];
+if (rails) poses[5] = [[-0.6, 0.16, 1], [111, 10, 0], 78];
 if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
 if (rails) poses.push([[1, 0, 0], [0, 0, 0], 310]);
 if (rails) poses[4] = [[-0.66, 0.18, 1], [125, -18, 0], 126];
@@ -520,7 +532,7 @@ if (rails) poses.push([[-0.65, 0.35, 1], [-118, 0, 0], 82]);
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
     e = +$("explode").value / 100;
-  span =
+  span = rails && active === 5 ? 78 + 134 * e :
     poses[active][2] + (active < 3 ? lift : 0) + (active >= 3 ? 245 : 255) * e;
   const half = (span / 2) * Math.max(1, (active < 3 ? 1 : 1.25) / ratio);
   Object.assign(camera, {
@@ -535,7 +547,7 @@ function fit() {
 function showAxis(i) {
   for (const p of groups)
     p.visible =
-      i === 7 ? [4, 12].includes(p.userData.id) : p.userData.id !== 12;
+      i === 7 ? [4, 12].includes(p.userData.id) : i === 5 ? [5, 7, 8].includes(p.userData.id) : p.userData.id !== 12;
   for (const m of items)
     if (m.parent.userData.id === 4)
       m.material.emissive.set(i === 7 ? 0x368486 : 0);
@@ -543,12 +555,19 @@ function showAxis(i) {
 function pose(i) {
   if (rails) {
     showAxis(i);
+    if (i === 5 && active !== 5) {
+      $("tilt").value = 0;
+      $("explode").value = 50;
+      update();
+    }
+    if (active === 5 && i !== 5) { $("explode").value = 0; update(); }
     if (i === 7) {
       $("explode").value = $("lift").value = 0;
       update();
     }
   }
   active = i;
+  if (rails) update();
   const [d, t] = poses[i];
   orbit.target.set(...t);
   if (i < 3) orbit.target.y += lift / 2;
@@ -588,7 +607,7 @@ function update() {
   const a = +$("tilt").value,
     e = +$("explode").value / 100,
     g = +$("gap").value,
-    dx = 193.12 - (rails ? Math.min(194.32, Math.max(191.92, g)) : g);
+    dx = (rails ? 195.12 : 193.12) - (rails ? Math.min(196.32, Math.max(193.92, g)) : g);
   if (rails) {
     const value = +$("lift").value;
     const previous = lift;
@@ -616,8 +635,13 @@ function update() {
   }
   groups.forEach((p) => {
     p.position.copy(p.userData.delta).multiplyScalar(e);
+    if (rails && active === 5) {
+      if (p.userData.id === 8 && p.userData.delta.x > 0) p.position.x = 94 * e;
+      if (p.userData.id === 7) p.position.x = 146 * e;
+    }
     if (p.userData.slide) p.position.x += dx;
     if (rails) {
+      if ([6, 7].includes(p.userData.id)) p.position.x += 2;
       if (p.userData.id === 4) p.position.y += lift;
       if ([4, 9].includes(p.userData.id)) p.position.z -= 24.15;
       if (p.userData.gate) p.position.z += unlock * p.userData.gate * 35;
@@ -636,23 +660,23 @@ function update() {
   $("ag").textContent = g.toFixed(2) + " mm";
   const fmt = (n) => n.toFixed(1);
   if (rails) {
-    const ok = Math.abs(g - 193.12) < 1.19999;
+    const ok = Math.abs(g - 195.12) < 1.19999;
     $("readout").textContent = ok
       ? tr(
           "Bearing clearance   •   Shoulder " +
-            (g - 191.92).toFixed(2) +
+            (g - 193.92).toFixed(2) +
             " mm   /   Washer " +
-            (194.32 - g).toFixed(2) +
+            (196.32 - g).toFixed(2) +
             " mm. Verify against your bearing.",
           "فاصله تا پله " +
-            (g - 191.92).toFixed(2) +
+            (g - 193.92).toFixed(2) +
             " و تا واشر " +
-            (194.32 - g).toFixed(2) +
+            (196.32 - g).toFixed(2) +
             " میلی‌متر. با یاتاقان خودت بررسی کن.",
         )
       : tr(
-          "Interference. Preview stops at contact. Reposition the bearing to the 193.12 mm target and check the actual inner ring.",
-          "تداخل قطعات. نمایش در محل برخورد متوقف شد. یاتاقان را برای فاصله ۱۹۳٫۱۲ تنظیم و حلقه داخلی را بررسی کن.",
+          "Interference. Preview stops at contact. Reposition the bearing to the 195.12 mm target and check the actual inner ring.",
+          "تداخل قطعات. نمایش در محل برخورد متوقف شد. یاتاقان را برای فاصله ۱۹۵٫۱۲ تنظیم و حلقه داخلی را بررسی کن.",
         );
     $("readout").style.color = ok ? "" : "#ffbb79";
   } else
@@ -716,6 +740,7 @@ function language() {
   };
   if (rails) {
     labels.nominal = ["Center bearing", "مرکز یاتاقان"];
+    labels.checkFile = ["Horn fit test STL", "آزمون جای دسته"];
     labels.leftFile = ["Left STL", "ریل چپ"];
     labels.rightFile = ["Right STL", "ریل راست"];
   }
@@ -723,11 +748,11 @@ function language() {
   if (rails)
     Object.assign(labels, {
       motion: ["Remove tablet", "خروج تبلت"],
-      sub: ["DIRECT DRIVE / V2", "اتصال مستقیم / ۲"],
+      sub: ["DIRECT DRIVE / REV 6", "اتصال مستقیم / ۶"],
       title: ["Centered rails", "ریل‌های محور مرکزی"],
       intro: [
-        "Two prints, one centered pivot. Open Retainer and drag Explode to see the washer and screw.",
-        "دو قطعه چاپی با محور مرکزی. نمای واشر را باز کن و لغزنده جداسازی را حرکت بده.",
+        "Open Horn to see the center screw and 24 mm arm screw. Check the estimated pocket with the test piece before printing both rails.",
+        "نمای دسته، پیچ مرکزی و پیچ شعاع ۲۴ را نشان می‌دهد. قبل از چاپ ریل‌ها جای دسته را با قطعه آزمایشی بررسی کن.",
       ],
       warning: [
         "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Check the recessed mount before cutting.",
@@ -780,7 +805,7 @@ $("lang").onclick = () => {
 $("reset").onclick = () => {
   $("tilt").value = $("explode").value = 0;
   if (rails) $("lift").value = 0;
-  $("gap").value = 193.12;
+  $("gap").value = rails ? 195.12 : 193.12;
   focus(-1);
   update();
   pose(0);
@@ -790,7 +815,7 @@ $("measured").onclick = () => {
   update();
 };
 $("nominal").onclick = () => {
-  $("gap").value = 193.12;
+  $("gap").value = rails ? 195.12 : 193.12;
   update();
 };
 for (const k of ["tilt", "explode", "gap"]) $(k).oninput = update;

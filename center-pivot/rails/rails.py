@@ -44,11 +44,21 @@ def bearing_rail():
  pilot=drill(2.5,tip-1,tip+16,0,ax)
  lead=M.cylinder(.55,1.8,1.25,quality=80).rotate((0,90,0)).translate((tip,0,ax))
  return (m+pin)-pilot-lead
+# DS3225 drawing dimension 24. Remaining profile and screw sizes are fit estimates.
+face=90.25
+def horn_shape(x,X,clear):
+ hub=drill(16+2*clear,x,X,0,ax)
+ arm=slot(x,X,0,24,ax,8+2*clear)
+ # Allow for the flared neck and split clamp.
+ neck=box(x,X,0,11,ax-7-clear,ax+7+clear)
+ return hub+neck+arm
 def drive_rail():
- m=rail()+box(a,b,-10,42,ax-10,ax+10)
- m-=drill(11,b-3,b+1,0,ax)
- m-=slot(a-1,b+1,15,36,ax,3.6)
- return m-slot(a-1,a+3.4,15,36,ax,6.4)
+ m=rail()+box(a,face+2.5,-12,35,ax-10,ax+10)
+ m-=horn_shape(face,face+3,.45)
+ for y in [0,24]:
+  m-=drill(3.6,a-1,face+1,y,ax)
+  m-=drill(7,a-1,a+3.5,y,ax)
+ return m
 def rail():
  # continuous flanges, with two relieved runs for side controls
  m=box(69,b,-135,135,-5,0)+box(a-5.5,b,-135,135,gap,gap+3.5)
@@ -64,9 +74,11 @@ right=drive_rail()
 # Dummy sweeps vertically through both rails with upper stops removed.
 path=box(-82.15,82.15,-124.65,394.65,.6,7.7)
 bearing=drill(38,-120.87,-104.87,0,ax)-drill(12,-121,-104,0,ax)
-fasteners=drill(7.6,86.5,89.5,0,ax)
-for y in [25,30]:
- fasteners+=drill(4.7,83.15,86.15,y,ax)+drill(3,86.15,92.15,y,ax)
+fasteners=M()
+for y,length in [(0,14),(24,8)]:
+ fasteners+=drill(5.5,83.25,86.25,y,ax)+drill(3,86.25,86.25+length,y,ax)
+assert (right^horn_shape(face,face+4,0)).volume()<1e-6
+assert abs(face-(a+3.5)-4)<1e-6
 # Verify continuous insertion clearance for a rectangular bare device.
 pads=[]
 for side in (-1,1):
@@ -90,3 +102,14 @@ for side,part in [(-1,left),(1,right)]:
   assert (stop^dummy.translate((0,sign*2,0))).volume()>0
 write("Left-bearing",left)
 write("Right-drive",right)
+
+# Optional test print for checking real hardware before committing 270 mm.
+coupon=right^box(a,94,-12,35,ax-11,ax+11)
+write('Horn-check-only',coupon)
+# Simulation asset only. Do not print the metal horn.
+horn=horn_shape(face,face+4,0)+drill(12,face+3,face+6.25,0,ax)
+for y in [0,20,24]:
+ horn-=drill(3.1,face-1,face+7,y,ax)
+horn-=drill(6,face+4,face+7,0,ax)
+assert (horn^right).volume()<1e-6 and (horn^fasteners).volume()<1e-6
+write('reference-horn',horn)
