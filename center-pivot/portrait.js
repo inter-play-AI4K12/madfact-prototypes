@@ -11,15 +11,15 @@ let lift = 0,
   unlock = 0;
 if (rails) {
   document.title = "MadFACT · Two-rail holder";
-  document.querySelector("header strong").textContent = "MADFACT / 09";
+  document.querySelector("header strong").textContent = "MADFACT / 10";
   $("gap").value = rails ? 195.12 : 193.12;
   $("other").href = "../portrait/";
-  $("zip").href = "MadFACT-rails.zip?v=9";
+  $("zip").href = "MadFACT-rails.zip?v=10";
   $("zip").insertAdjacentHTML(
     "beforebegin",
-    '<a download href="Bearing-check-only.stl?v=9" id="bearingFile"></a><br><a download href="Horn-check-only.stl?v=9" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=9"></a> · <a id="rightFile" download href="Right-drive.stl?v=9"></a><br>',
+    '<a download href="Bearing-check-only.stl?v=10" id="bearingFile"></a><br><a download href="Horn-check-only.stl?v=10" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=10"></a> · <a id="rightFile" download href="Right-drive.stl?v=10"></a><br>',
   );
-  $("pdf").href = "Fit.txt?v=9";
+  $("pdf").href = "Fit.txt?v=10";
   $("intro").insertAdjacentHTML("afterend", '<p id="testInfo" hidden style="color:#94e3d2;line-height:1.5"></p>');
   $("controls").insertAdjacentHTML(
     "beforebegin",
@@ -481,8 +481,8 @@ function data() {
   d[4] = [
     tr("Tab S4", "تبلت"),
     tr(
-      "Slide a dummy down both padded 8.3 mm channels. Check the bezel, camera and buttons.",
-      "ماکت را از بالا در دو شیار ۸٫۳ میلی‌متری با لایه نرم قرار بده. لبه نمایشگر، دوربین و دکمه‌ها را بررسی کن.",
+      "With the rails level, slide a screen-up dummy in from the far end. Check the bezel, camera and buttons.",
+      "ریل‌ها را افقی نگه دار و ماکت را از انتهای دور با صفحه رو به بالا وارد کن. لبه نمایشگر، دوربین و دکمه‌ها را بررسی کن.",
     ),
   ];
   d[5] = [
@@ -509,15 +509,15 @@ function data() {
   d[8] = [
     tr("Servo horn", "دسته سروو"),
     tr(
-      "One screw goes through the center into the output shaft. Use the far hole at 24 mm for the arm screw. Leave the adjacent hole empty. Check threads, depth and pocket fit on the test piece first.",
-      "پیچ وسط به شفت و پیچ دوم به سوراخ دورتر در شعاع ۲۴ میلی‌متر بسته می‌شود. سوراخ مجاور خالی بماند. اول عمق و رزوه و جای دسته را با قطعه آزمایشی بررسی کن.",
+      "At neutral, the horn points horizontally toward the camera end of the tablet. With power off, align it to the rail. Use the center and 24 mm holes. Check the pocket and threads first.",
+      "در زاویه صفر دسته افقی و به سمت دوربین تبلت است. برق را قطع کن و دسته را با ریل هم‌راستا کن. از سوراخ مرکز و سوراخ ۲۴ میلی‌متری استفاده کن.",
     ),
   ];
   d[9] = [
     tr("End clamps ×4", "چهار بست انتهایی"),
     tr(
-      "Four sleeved M3 × 25 screws and locknuts block sliding at both ends. Remove the top pair for insertion. Avoid squeezing the glass.",
-      "چهار پیچ M3 به طول ۲۵ با روکش و مهره قفل‌دار نصب کن. برای ورود تبلت دو پیچ بالا را بردار. روی شیشه فشار نده.",
+      "Four sleeved M3 × 25 screws and locknuts block sliding at both ends. Remove the far pair for insertion at level. Avoid squeezing the glass.",
+      "چهار پیچ M3 به طول ۲۵ با روکش و مهره قفل‌دار نصب کن. برای ورود تبلت دو پیچ انتهای دور را بردار. روی شیشه فشار نده.",
     ),
   ];
   d[10] = [
@@ -544,8 +544,13 @@ const poses = [
   [[0.6, 0.45, -1], [108, 0, 0], 155],
   [[-0.83, 0.18, -1], [55, 0, 0], 155],
 ];
-if (rails) poses[5] = [[-0.6, 0.16, 1], [111, 10, 0], 78];
-if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
+if (rails) {
+  poses[0] = [[0.68, 0.86, 1], [5, -105, 0], 560];
+  poses[1] = [[-0.58, 0.65, -1], [0, -105, 0], 560];
+  poses[2] = [[0, 0.16, 1], [0, -62, 0], 445];
+  poses[5] = [[-0.8, 0.67, 0.25], [111, 11, -10], 84];
+}
+if (rails) poses.push([[0.7, 0.55, 1], [77, 0, -121], 83]);
 if (rails) poses.push([[1, 0, 0], [0, 0, 0], 310]);
 if (rails) poses[4] = [[-0.48, 0.23, -1], [125, -18, 0], 108];
 if (rails) poses.push([[-0.65, 0.35, 1], [-118, 0, 0], 82]);
@@ -553,7 +558,7 @@ if (rails) poses.push([[-1, 0.32, 0.66], [0, 0, 0], 87]);
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
     e = +$("explode").value / 100;
-  span = rails && active === 5 ? 78 + 134 * e :
+  span = rails && active === 5 ? 84 + 166 * e :
     poses[active][2] + (active < 3 ? lift : 0) + (active >= 3 ? 245 : 255) * e;
   const half = (span / 2) * Math.max(1, (active < 3 ? 1 : 1.25) / ratio);
   Object.assign(camera, {
@@ -585,6 +590,7 @@ function pose(i) {
         "فیروزه‌ای · محور ۱۱٫۹ برای سوراخ ۱۲ میلی‌متری. نارنجی · جای دسته و پیچ‌ها. قبل از ریل‌ها هر دو را با مقیاس ۱۰۰٪ چاپ کن."
       );
     }
+    if (i === 6) $("tilt").value = 0;
     if (i === 5 && active !== 5) {
       $("tilt").value = 0;
       $("explode").value = 50;
@@ -600,7 +606,7 @@ function pose(i) {
   if (rails) update();
   const [d, t] = poses[i];
   orbit.target.set(...t);
-  if (i < 3) orbit.target.y += lift / 2;
+  if (i < 3) orbit.target.z -= lift / 2;
   camera.position.copy(orbit.target).addScaledVector(v(...d).normalize(), 900);
   camera.zoom = 1;
   fit();
@@ -650,17 +656,18 @@ function update() {
     unlock = Math.min(1, value / 20);
     lift = Math.max(0, value - 20) * 3.375;
     if (active < 3) {
-      orbit.target.y += (lift - previous) / 2;
-      camera.position.y += (lift - previous) / 2;
+      orbit.target.z -= (lift - previous) / 2;
+      camera.position.z -= (lift - previous) / 2;
     }
     $("phase").textContent =
       value === 0
         ? tr("Clamped", "بسته")
         : value <= 20
-          ? tr("Release top pair", "باز کردن بالا")
-          : tr("Lift ", "خروج ") + Math.round(lift) + " mm";
+          ? tr("Release far pair", "باز کردن انتهای دور")
+          : tr("Slide ", "خروج ") + Math.round(lift) + " mm";
   }
-  rotor.rotation.x = (a * Math.PI) / 180;
+  // Local +Z is the screen normal. At balance it points up (+Y).
+  rotor.rotation.x = ((a - (rails ? 90 : 0)) * Math.PI) / 180;
   for (const { l, move } of guides) {
     l.visible = e > 0.03;
     const p = l.geometry.getAttribute("position");
@@ -691,7 +698,7 @@ function update() {
     shaft.scale.y = (rails ? 51.25 : 77) - dx;
     shaft.position.x = (rails ? -111.375 : -98.5) + dx / 2;
   }
-  $("at").textContent = a + "°";
+  $("at").textContent = rails && a === 0 ? tr("0° · Level", "۰° · افقی") : a + "°";
   $("ae").textContent = Math.round(e * 100) + "%";
   $("ag").textContent = g.toFixed(2) + " mm";
   const fmt = (n) => n.toFixed(1);
@@ -782,15 +789,15 @@ function language() {
     labels.leftFile = ["Left STL", "ریل چپ"];
     labels.rightFile = ["Right STL", "ریل راست"];
   }
-  labels.other = rails ? ["Bridge V1", "پل قبلی"] : ["Two rails Rev 9", "دو ریل"];
+  labels.other = rails ? ["Bridge V1", "پل قبلی"] : ["Two rails Rev 10", "دو ریل"];
   if (rails)
     Object.assign(labels, {
       motion: ["Remove tablet", "خروج تبلت"],
-      sub: ["DIRECT DRIVE / REV 9", "اتصال مستقیم / ۹"],
-      title: ["Centered rails", "ریل‌های محور مرکزی"],
+      sub: ["DIRECT DRIVE / REV 10", "اتصال مستقیم / ۱۰"],
+      title: ["Balance platform", "صفحه تعادل"],
       intro: [
-        "Two fixed posts · ≈203 mm inside gap. The 11 mm wood spacer raises the bearing axis to 30 mm. Open Bearing and drag Explode.",
-        "ستون‌ها ثابت و فاصله داخلی حدود ۲۰۳ میلی‌متر است. لقمه چوبی ۱۱ میلی‌متری ارتفاع محور را به ۳۰ می‌رساند. نمای یاتاقان و جداسازی را امتحان کن.",
+        "0° is level, screen up. Tilt ±60° around the center. Reset returns to level. Both posts stay fixed with the 11 mm spacer under the bearing.",
+        "در صفر درجه تبلت افقی و صفحه رو به بالاست. چرخش تا ۶۰ درجه در هر جهت است. بازنشانی به حالت افقی برمی‌گردد. لقمه ۱۱ میلی‌متری زیر یاتاقان است.",
       ],
       warning: [
         "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Keep both posts intact. Check the bearing position before drilling.",
@@ -872,7 +879,7 @@ if (rails) {
   for (const name of ["tilt", "explode"])
     $(name).oninput = () => {
       $("lift").value = 0;
-      if (active === 9 || (active === 7 && name === "explode")) pose(0);
+      if ((active === 6 && name === "tilt") || active === 9 || (active === 7 && name === "explode")) pose(0);
       update();
     };
 }

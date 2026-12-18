@@ -110,9 +110,16 @@ foot=box(-120.87,-104.87,-19,-13,ax-35.5,ax+35.5)
 case=box(99.62,139.62,-30,10,ax-10,ax+10)
 ear=box(105.25,108.25,-37.25,-30,ax-10,ax+10)
 assert ((case+ear)^post).volume()<1e-6
-for angle in range(-60,61,5):
- moving=(right+left+dummy).translate((0,0,-ax)).rotate((angle,0,0)).translate((0,0,ax))
- assert (moving^(post+left_post+spacer+foot+case+ear+bearing)).volume()<1e-6
+# Local +Z points up at neutral. Sweep the horizontal platform in 1 degree steps.
+base=box(-200.85,214.15,-263.9,-245.9,ax-139,ax+139)
+stationary=post+left_post+spacer+foot+case+ear+bearing+base
+# Only check the exposed fasteners. Actual output shaft thread depth is unknown.
+external=fasteners-drill(3.2,96.5,101,0,ax)
+platform=right+left+dummy+washer+external+horn_shape(face,face+4,0)
+for tilt in range(-60,61):
+ angle=tilt-90
+ moving=platform.translate((0,0,-ax)).rotate((angle,0,0)).translate((0,0,ax))
+ assert (moving^stationary).volume()<1e-6
 write("Left-bearing",left)
 write("Right-drive",right)
 

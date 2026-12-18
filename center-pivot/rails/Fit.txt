@@ -1,8 +1,26 @@
-MADFACT / CENTERED TWO-RAIL HOLDER / REV 9
+MADFACT / CENTERED TWO-RAIL HOLDER / REV 10
 Fit prototype for the bare Galaxy Tab S4 SM-T830. All dimensions in mm.
 Use these two revisions together. Each is 270 long. Print one of each at
 100% scale. Left-bearing includes the axle. No separate steel shaft, shaft
 collar or pinch screw is used. Right-drive bolts to the existing horn.
+
+HORIZONTAL ZERO / screen up
+0 degrees is a level tabletop. The horn points horizontally toward the
+tablet camera end, parallel to the long rails. Leave the motor case upright.
+The horizontal metal shaft in the photos is an alignment aid only.
+
+1. Center the unloaded servo with its existing neutral command. Disconnect
+power before moving the horn on its spline. Never force the shaft by hand.
+2. Seat the horn on the nearest spline to horizontal. Match the arm to the
+24 mm hole on the rail. Check thread engagement before tightening.
+3. Support the unpowered rails level. Insert a tethered dummy, screen side
+up. Check clearances and free movement with the drive disconnected.
+4. Calibrate on the unloaded servo. Record the pulse that levels the horn
+and verify direction with tiny changes. Do not add 90 degrees to commands.
+5. Check level again on a supported dummy. Increase travel gradually only
+within measured limits. Stop for binding or slip. The simulation's +/-60
+degrees are relative to level, not verified hardware limits. No firmware
+is installed by this kit.
 
 TWO SMALL TESTS / mm
 Print one of each sample at 100% before ordering the long rails. Use the
@@ -85,9 +103,9 @@ one on each front and rear lip, centered lengthwise about 3 from the side
 wall. Keep the control buttons clear. Bare slot 8.3, padded slot 7.3.
 Fit four M3 x 25 bolts with locknuts, one at each rail end. Over each bolt
 use a smooth spacer with a soft exterior (6 OD, 3.2 bore, 8.15 long).
-The spacers act as stops. Do not compress the glass. Fit the lower two
-first. Slide a 164.3 x 249.3 x 7.1 dummy down both rails and install the
-top pair. Check nut engagement, edge clearance and escape in all directions.
+The spacers act as stops. Do not compress the glass. Fit the near two
+first. Slide a 164.3 x 249.3 x 7.1 dummy along the level rails from the
+far end and install the far pair. Check nut engagement, edge clearance and escape in all directions.
 Keep the inside faces 165.5 apart and parallel.
 
 VALIDATION
