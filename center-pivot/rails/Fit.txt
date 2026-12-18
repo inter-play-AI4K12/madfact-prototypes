@@ -1,23 +1,26 @@
-MADFACT / CENTERED TWO-RAIL HOLDER / REV 7
+MADFACT / CENTERED TWO-RAIL HOLDER / REV 8
 Fit prototype for the bare Galaxy Tab S4 SM-T830. All dimensions in mm.
 Use these two revisions together. Each is 270 long. Print one of each at
 100% scale. Left-bearing includes the axle. No separate steel shaft, shaft
 collar or pinch screw is used. Right-drive bolts to the existing horn.
 
-EDGE MOUNT / mm
-Equal base heights. Left post 215.9, right 204.9 in this example.
-Right top 11 LOWER than left. Upright case rests on top, output uppermost,
-lower ear against inside edge. Nominal shaft heights 30 and 19 above wood.
-Check first with an 11 spacer under the bearing on equal posts. Remove it
-if shortening the right post. Verify on actual parts before any cuts.
-Keep the cable clear. The model shows a sample 12 wide x 8 deep rear exit.
-Trace the real wire location. Brace the case independently of the lower ear.
-Use 12 front and 18 rear lips. Some screen coverage is expected.
-Use a dummy and 0.6 side shims per side to set 165.5 between channel walls.
-Clamp posts loosely with the bearing foot fully supported. Slide either
-post on the base before marking holes. The example inside gap is 216.37,
-about 10.6 wider than the earlier estimate. Do not drill by that number.
-Remove temporary side shims before testing. Verify alignment and free travel.
+FIXED POSTS / mm
+Keep both posts in place at their existing equal height. Do not shorten them.
+Photo estimates: posts 89 square x 216 tall, clear gap about 203. Model uses
+203.2 and a nominal 18 horn overhang. Use the hardware for final marks.
+Place a flat 11 thick wood spacer on the bearing post only. Trim to match
+the actual top (about 89 x 89). Keep it flush on the tablet side.
+11 spacer + 19 bearing height = 30 nominal servo shaft height.
+Keep the servo upright at the inner edge, lead up. Brace its body.
+Use your steel shaft only as a temporary alignment aid. With power off
+check both height and front-to-back alignment without forcing the shaft.
+Use a dummy and temporary 0.6 side shims per side for a 165.5 channel span.
+Slide only the bearing away from the servo on top of the spacer. The photo
+suggests roughly 15 outward travel to the 195.12 target. This is an estimate,
+not a drilling template. Keep the foot fully supported. Check both rails
+clear the fixed posts and spacer while tilting. Mark holes only after fit.
+Fasten through the bearing and spacer into the post. Remove temporary shims.
+Front lip 12, rear lip 18. Some screen coverage is expected.
 
 PRINT AND PREP
 Keep the axle parallel to the bed. Use supports as needed, multiple walls
@@ -56,10 +59,9 @@ The outer screw goes through the rail into the tapped arm. Verify both
 threads and depths directly. The illustrated 14 and 8 lengths are placeholders.
 Check no bottoming, head protrusion, rocking, housing contact or loose horn.
 Do not print the full rail until the trial fits. Do not force the screws.
-The new horn face is 2 farther out than Rev 5. Dry fit before cutting wood.
 Align the upright servo output and bearing with the tablet center, 124.65
 from the tablet ends and 3.55 from either face. Secure the lower ear on
-the inside post face and brace the case. The cable relief is illustrative.
+the inside post face and brace the case. Keep the cable clear.
 
 TABLET
 Apply four soft strips, 4 wide x 240 long x 0.5 thick including adhesive,

@@ -14,12 +14,12 @@ if (rails) {
   document.querySelector("header strong").textContent = "MADFACT / 04";
   $("gap").value = rails ? 195.12 : 193.12;
   $("other").href = "../portrait/";
-  $("zip").href = "MadFACT-rails.zip?v=7";
+  $("zip").href = "MadFACT-rails.zip?v=8";
   $("zip").insertAdjacentHTML(
     "beforebegin",
-    '<a download href="Horn-check-only.stl?v=7" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=7"></a> · <a id="rightFile" download href="Right-drive.stl?v=7"></a><br>',
+    '<a download href="Horn-check-only.stl?v=8" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=8"></a> · <a id="rightFile" download href="Right-drive.stl?v=8"></a><br>',
   );
-  $("pdf").href = "Fit.txt?v=7";
+  $("pdf").href = "Fit.txt?v=8";
   $("controls").insertAdjacentHTML(
     "beforebegin",
     '<label style="padding:8px 20px;background:#132535"><span id="motion"></span><output id="phase"></output><input type="range" min="0" max="100" value="0" id="lift"></label>',
@@ -192,18 +192,21 @@ async function build() {
     ),
   );
   group(0, false, 0, -64);
-  wood(0, -243.9, 0, 415, 18, 278);
-  group(0, false, -108, -40, 0, true);
-  if (rails) part.userData.slide = false;
-  wood(-147.32, -126.95, 0, 88.9, 215.9, 88.9);
-  group(0, false, rails ? 128 : 108, -40);
+  wood(rails ? 6.65 : 0, rails ? -254.9 : -243.9, 0, 415, 18, 278);
   if (rails) {
-    // Post top y=-30. An open relief behind the case allows cable routing.
-    wood(157.95, -136.45, 0, 88.9, 196.9, 88.9);
-    wood(123.75, -34, 0, 20.5, 8, 88.9);
-    wood(174.2, -34, 0, 56.4, 8, 88.9);
-    wood(140, -34, 24.725, 12, 8, 39.45);
-  } else wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
+    // Measured frame, nominal 18 mm horn overhang. The bearing alone slides.
+    group(0, false, -108, -60);
+    wood(-139.4, -137.95, 0, 88.9, 215.9, 88.9);
+    group(12, false, -108, -30);
+    box(-139.4, -24.5, 0, 88.9, 11, 88.9, 0xe99c3c, 0.65);
+    group(0, false, 128, -60);
+    wood(152.7, -137.95, 0, 88.9, 215.9, 88.9);
+  } else {
+    group(0, false, -108, -40, 0, true);
+    wood(-147.32, -126.95, 0, 88.9, 215.9, 88.9);
+    group(0, false, 108, -40);
+    wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
+  }
   group(1, false, -108, 0, 0, true);
   ring(-112.87, 0, 0, 18.9, 11, 16, metal);
   box(-112.87, -16, 0, 16, 6, 71, metal, 1);
@@ -330,11 +333,11 @@ async function build() {
   }
   if (rails) {
     // Local Z points up after the case is turned upright.
-    pin(138, 0, -32, 1.6, 5, ink, "z");
-    pin(138, 25, -34, 1.6, 50, ink, "y");
+    pin(138, 0, 15, 1.6, 11, ink, "z");
+    pin(138, 24, 20, 1.6, 49, ink, "y");
   }
-  pin(101, 0, 0, 7, 4, ink);
-  pin(97, 0, 0, 3, 5, metal);
+  pin(rails ? 102 : 101, 0, 0, 7, rails ? 2 : 4, ink);
+  pin(rails ? 100.375 : 97, 0, 0, 3, rails ? 1.25 : 5, metal);
   decal(123, 0, 10.12, 25, 16, (ctx, w, h) => {
     ctx.fillStyle = "#ae1e32";
     ctx.fillRect(0, 0, w, h);
@@ -366,7 +369,7 @@ async function build() {
     }
   }
   if (rails) {
-    group(12, false).visible = active === 7;
+    group(13, false).visible = active === 7;
     pin(87, 0, 0, 4.2, 1, orange);
     pin(88, 0, 0, 1.7, 1, ink);
     box(87, 0, 0, 1, 0.48, 250, orange);
@@ -446,9 +449,17 @@ function data() {
   const d = originalData();
   if (!rails) return d;
   d[0][1] = tr(
-    "Left 215.9 mm · Right 204.9 mm. From equal posts shorten only the right by 11 mm. Clamp the frame with a dummy before drilling. Inside post gap about 216 mm in this layout.",
-    "چپ ۲۱۵٫۹ و راست ۲۰۴٫۹ میلی‌متر. از دو ستون هم‌قد فقط ستون راست را ۱۱ میلی‌متر کوتاه کن. فاصله داخلی حدود ۲۱۶ است. اول با ماکت تنظیم کن."
+    "Both posts stay fixed at equal height. Photo estimates in mm · 89 square × 216 high, inside gap ≈203. Leave both tops intact.",
+    "هر دو ستون ثابت و هم‌قد هستند. مقطع حدود ۸۹ در ۸۹، ارتفاع ۲۱۶ و فاصله داخلی حدود ۲۰۳ میلی‌متر است. ستون‌ها را نبر."
   );
+  d[1][1] = tr(
+    "Slide the bearing away from the servo on the spacer. Align with the real rails and dummy before marking holes. Keep the whole foot supported.",
+    "یاتاقان را روی لقمه از سروو دور کن. با ریل‌ها و ماکت تنظیم کن و بعد جای پیچ‌ها را علامت بزن. تمام کف یاتاقان روی لقمه باشد."
+  );
+  d[12] = [tr("11 mm spacer", "لقمه ۱۱ میلی‌متری"), tr(
+    "Use your board under the bearing only. Trim to the post top (about 89 × 89 mm). The 11 mm spacer plus 19 mm bearing height brings the axis to 30 mm. Secure through to the post.",
+    "از تخته یک قطعه حدود ۸۹ در ۸۹ میلی‌متر فقط برای زیر یاتاقان ببر. ارتفاع ۱۱ به اضافه ۱۹ محور را به ۳۰ میلی‌متر می‌رساند. آن را به ستون محکم کن."
+  )];
   d[2] = [
     tr("Axle retainer", "مهار محور"),
     tr(
@@ -487,7 +498,7 @@ function data() {
   d[7] = [
     tr("Upright servo", "سروو عمودی"),
     tr(
-      "Seat the case on the right post with the lower ear flush against its inner edge. Shaft height ≈30 mm. Route the cable clear. Check alignment before cutting and brace the body.",
+      "Seat the case on the right post with the lower ear flush against its inner edge. Shaft height ≈30 mm. Route the lead upward and brace the body.",
       "بدنه روی ستون راست و گوشواره پایین روی لبه داخلی قرار می‌گیرد. ارتفاع محور حدود ۳۰ میلی‌متر است. مسیر سیم را آزاد بگذار و بدنه را مهار کن.",
     ),
   ];
@@ -552,7 +563,7 @@ function fit() {
 function showAxis(i) {
   for (const p of groups)
     p.visible =
-      i === 7 ? [4, 12].includes(p.userData.id) : i === 5 ? [5, 7, 8].includes(p.userData.id) : i === 4 ? [0, 6, 7].includes(p.userData.id) || (p.userData.id === 8 && p.userData.delta.x > 0) : p.userData.id !== 12;
+      i === 7 ? [4, 13].includes(p.userData.id) : i === 5 ? [5, 7, 8].includes(p.userData.id) : i === 4 ? [0, 6, 7].includes(p.userData.id) || (p.userData.id === 8 && p.userData.delta.x > 0) : p.userData.id !== 13;
   for (const m of items)
     if (m.parent.userData.id === 4)
       m.material.emissive.set(i === 7 ? 0x368486 : 0);
@@ -606,14 +617,20 @@ function focus(id, change = true) {
     m.material.depthWrite = !fade;
     m.material.emissive.set(id === d ? 0x242117 : 0);
   }
-  if (change && id >= 0) pose([0, 3, 8, 1, 0, 1, 4, 4, 5, 6, 3, 6][id]);
+  if (change && id >= 0) pose([0, 3, 8, 1, 0, 1, 4, 4, 5, 6, 3, 6, 3][id]);
 }
 function update() {
   const a = +$("tilt").value,
     e = +$("explode").value / 100,
     g = +$("gap").value,
-    dx = (rails ? 195.12 : 193.12) - (rails ? Math.min(196.32, Math.max(193.92, g)) : g);
+    dx = (rails ? 195.12 : 193.12) - g;
   if (rails) {
+    showAxis(active);
+    if (Math.abs(dx) >= 1.19999 && [0,1,2,3,8].includes(active)) {
+      for (const p of groups)
+        p.visible = [0,1,6,7,12].includes(p.userData.id) ||
+          (p.userData.id === 8 && p.userData.delta.x > 0);
+    }
     const value = +$("lift").value;
     const previous = lift;
     unlock = Math.min(1, value / 20);
@@ -646,7 +663,7 @@ function update() {
     }
     if (p.userData.slide) p.position.x += dx;
     if (rails) {
-      if ([6, 7].includes(p.userData.id)) p.position.x += 2;
+      if ([6, 7].includes(p.userData.id)) p.position.x -= 3.25;
       if (p.userData.id === 4) p.position.y += lift;
       if ([4, 9].includes(p.userData.id)) p.position.z -= 24.15;
       if (p.userData.gate) p.position.z += unlock * p.userData.gate * 35;
@@ -680,8 +697,8 @@ function update() {
             " میلی‌متر. با یاتاقان خودت بررسی کن.",
         )
       : tr(
-          "Interference. Preview stops at contact. Reposition the bearing to the 195.12 mm target and check the actual inner ring.",
-          "تداخل قطعات. نمایش در محل برخورد متوقف شد. یاتاقان را برای فاصله ۱۹۵٫۱۲ تنظیم و حلقه داخلی را بررسی کن.",
+          "Frame only. Move the bearing " + Math.abs(dx).toFixed(1) + (dx > 0 ? " mm away from" : " mm toward") + " the servo. Select Center bearing to restore the rails.",
+          "فقط قاب. یاتاقان را " + Math.abs(dx).toFixed(1) + (dx > 0 ? " میلی‌متر از سروو دور کن." : " میلی‌متر به سروو نزدیک کن.") + " برای نمایش ریل‌ها مرکز یاتاقان را بزن.",
         );
     $("readout").style.color = ok ? "" : "#ffbb79";
   } else
@@ -744,6 +761,7 @@ function language() {
     pdf: ["Fit sheet (EN)", "نقشه انگلیسی"],
   };
   if (rails) {
+    labels.measured = ["Photo ≈180 mm", "عکس ≈۱۸۰ میلی‌متر"];
     labels.nominal = ["Center bearing", "مرکز یاتاقان"];
     labels.checkFile = ["Horn fit test STL", "آزمون جای دسته"];
     labels.leftFile = ["Left STL", "ریل چپ"];
@@ -753,14 +771,14 @@ function language() {
   if (rails)
     Object.assign(labels, {
       motion: ["Remove tablet", "خروج تبلت"],
-      sub: ["DIRECT DRIVE / REV 7", "اتصال مستقیم / ۷"],
+      sub: ["DIRECT DRIVE / REV 8", "اتصال مستقیم / ۸"],
       title: ["Centered rails", "ریل‌های محور مرکزی"],
       intro: [
-        "Right post 11 mm shorter · 30 mm servo axis and 19 mm bearing axis. Open Motor for the edge mount. Front lips 12 mm, rear lips 18 mm.",
-        "ستون راست ۱۱ میلی‌متر کوتاه‌تر است. ارتفاع محور سروو ۳۰ و یاتاقان ۱۹ است. نمای سروو را ببین. لبه جلو ۱۲ و عقب ۱۸ میلی‌متر.",
+        "Two fixed posts · ≈203 mm inside gap. The 11 mm wood spacer raises the bearing axis to 30 mm. Open Bearing and drag Explode.",
+        "ستون‌ها ثابت و فاصله داخلی حدود ۲۰۳ میلی‌متر است. لقمه چوبی ۱۱ میلی‌متری ارتفاع محور را به ۳۰ می‌رساند. نمای یاتاقان و جداسازی را امتحان کن.",
       ],
       warning: [
-        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Dry-fit the cable exit and brace before cutting.",
+        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Keep both posts intact. Check the bearing position before drilling.",
         "مدل آزمایشی است. گشتاور از تبلت عبور می‌کند. اول با ماکت بدون برق بررسی کن. محور از مرکز تبلت می‌گذرد. قبل از برش جای سروو را بررسی کن.",
       ],
       pdf: ["Fit notes", "راهنمای انگلیسی"],
@@ -817,6 +835,7 @@ $("reset").onclick = () => {
 };
 $("measured").onclick = () => {
   $("gap").value = 180.34;
+  if (rails) { focus(-1); pose(3); }
   update();
 };
 $("nominal").onclick = () => {
@@ -824,6 +843,10 @@ $("nominal").onclick = () => {
   update();
 };
 for (const k of ["tilt", "explode", "gap"]) $(k).oninput = update;
+if (rails) $("gap").oninput = () => {
+  if (active !== 3) { focus(-1); pose(3); }
+  update();
+};
 if (rails) {
   $("lift").oninput = () => {
     $("explode").value = $("tilt").value = 0;

@@ -101,15 +101,18 @@ for side,part in [(-1,left),(1,right)]:
   assert (stop^dummy.translate((0,sign*2,0))).volume()>0
 # Front and back overlap, even with the dummy slid fully to one side.
 assert 12-(W-164.3)>10 and 18-(W-164.3)>16
-# Equal bases. Servo seated on top with its lower ear against the inner face.
-assert abs((204.9+30)-(215.9+19))<1e-6
-post=box(113.5,202.4,-234.9,-30,ax-44.45,ax+44.45)
-case=box(104.87,144.87,-30,10,ax-10,ax+10)
-ear=box(110.5,113.5,-37.25,-30,ax-10,ax+10)
+# Rev 8 fixed frame, dimensions from photos are approximate.
+assert 11+19==30
+post=box(108.25,197.15,-245.9,-30,ax-44.45,ax+44.45)
+left_post=box(-183.85,-94.95,-245.9,-30,ax-44.45,ax+44.45)
+spacer=box(-183.85,-94.95,-30,-19,ax-44.45,ax+44.45)
+foot=box(-120.87,-104.87,-19,-13,ax-35.5,ax+35.5)
+case=box(99.62,139.62,-30,10,ax-10,ax+10)
+ear=box(105.25,108.25,-37.25,-30,ax-10,ax+10)
 assert ((case+ear)^post).volume()<1e-6
 for angle in range(-60,61,5):
  moving=(right+left+dummy).translate((0,0,-ax)).rotate((angle,0,0)).translate((0,0,ax))
- assert (moving^(post+case+ear+bearing)).volume()<1e-6
+ assert (moving^(post+left_post+spacer+foot+case+ear+bearing)).volume()<1e-6
 write("Left-bearing",left)
 write("Right-drive",right)
 
