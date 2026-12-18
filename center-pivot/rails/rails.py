@@ -61,12 +61,11 @@ def drive_rail():
  return m
 def rail():
  # continuous flanges, with two relieved runs for side controls
- m=box(69,b,-135,135,-5,0)+box(a-5.5,b,-135,135,gap,gap+3.5)
+ m=box(a-18,b,-135,135,-5,0)+box(a-12,b,-135,135,gap,gap+3.5)
  for lo,hi in [(-100,-92),(-42,42),(92,100)]:
   m+=box(a,b,lo,hi,-5,gap+3.5)
  for sign in [-1,1]:
   y=sign*128.5
-  m+=box(72,b,y-6.5,y+6.5,gap,gap+3.5)
   m-=drill(3.5,-6,13,77,y,2)
  return m
 left=bearing_rail()
@@ -100,6 +99,17 @@ for side,part in [(-1,left),(1,right)]:
   stop=drill(6,.075,8.225,side*77,y,2)+drill(3,-10,11.8,side*77,y,2)
   assert (stop^part).volume()<1e-6 and (stop^dummy).volume()<1e-6
   assert (stop^dummy.translate((0,sign*2,0))).volume()>0
+# Front and back overlap, even with the dummy slid fully to one side.
+assert 12-(W-164.3)>10 and 18-(W-164.3)>16
+# Equal bases. Servo seated on top with its lower ear against the inner face.
+assert abs((204.9+30)-(215.9+19))<1e-6
+post=box(113.5,202.4,-234.9,-30,ax-44.45,ax+44.45)
+case=box(104.87,144.87,-30,10,ax-10,ax+10)
+ear=box(110.5,113.5,-37.25,-30,ax-10,ax+10)
+assert ((case+ear)^post).volume()<1e-6
+for angle in range(-60,61,5):
+ moving=(right+left+dummy).translate((0,0,-ax)).rotate((angle,0,0)).translate((0,0,ax))
+ assert (moving^(post+case+ear+bearing)).volume()<1e-6
 write("Left-bearing",left)
 write("Right-drive",right)
 

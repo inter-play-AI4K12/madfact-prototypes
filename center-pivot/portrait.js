@@ -14,12 +14,12 @@ if (rails) {
   document.querySelector("header strong").textContent = "MADFACT / 04";
   $("gap").value = rails ? 195.12 : 193.12;
   $("other").href = "../portrait/";
-  $("zip").href = "MadFACT-rails.zip?v=6";
+  $("zip").href = "MadFACT-rails.zip?v=7";
   $("zip").insertAdjacentHTML(
     "beforebegin",
-    '<a download href="Horn-check-only.stl?v=6" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=6"></a> · <a id="rightFile" download href="Right-drive.stl?v=6"></a><br>',
+    '<a download href="Horn-check-only.stl?v=7" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=7"></a> · <a id="rightFile" download href="Right-drive.stl?v=7"></a><br>',
   );
-  $("pdf").href = "Fit.txt?v=6";
+  $("pdf").href = "Fit.txt?v=7";
   $("controls").insertAdjacentHTML(
     "beforebegin",
     '<label style="padding:8px 20px;background:#132535"><span id="motion"></span><output id="phase"></output><input type="range" min="0" max="100" value="0" id="lift"></label>',
@@ -198,15 +198,11 @@ async function build() {
   wood(-147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(0, false, rails ? 128 : 108, -40);
   if (rails) {
-    // Ear back at x=113.5. Seat the case in a shallow open-top pocket.
-    // Symmetric post faces at ±102.87. Set the lower ear into the inner face.
-    wood(147.32, -137.45, 0, 88.9, 194.9, 88.9);
-    wood(152.635, -35.5, 0, 78.27, 9, 88.9);
-    for (const side of [-1, 1])
-      wood(108.185, -35.5, side * 27.725, 10.63, 9, 33.45);
-    wood(170.135, -25, 0, 43.27, 12, 88.9);
-    for (const side of [-1, 1])
-      wood(125.685, -25, side * 27.725, 45.63, 12, 33.45);
+    // Post top y=-30. An open relief behind the case allows cable routing.
+    wood(157.95, -136.45, 0, 88.9, 196.9, 88.9);
+    wood(123.75, -34, 0, 20.5, 8, 88.9);
+    wood(174.2, -34, 0, 56.4, 8, 88.9);
+    wood(140, -34, 24.725, 12, 8, 39.45);
   } else wood(147.32, -126.95, 0, 88.9, 215.9, 88.9);
   group(1, false, -108, 0, 0, true);
   ring(-112.87, 0, 0, 18.9, 11, 16, metal);
@@ -236,7 +232,7 @@ async function build() {
     group(3, true, -36);
     printed(bridge, cyan, -122.07, -135, -10, 0, 0);
     group(5, true, 36);
-    printed(hook, orange, 69, -135, -10, 0, 0);
+    printed(hook, orange, 64.75, -135, -10, 0, 0);
     for (const sign of [-1, 1])
       for (const face of [-1, 1]) {
         group(11, true, 36 * sign, 0, face * 16);
@@ -311,8 +307,8 @@ async function build() {
   group(6, false, rails ? 34 : 108, rails ? 0 : -23);
   if (rails) {
     for (const z of [-5, 5]) {
-      pin(115.5, -34, z, 1.45, 15, steel);
-      pin(107.25, -34, z, 2.6, 2.5, metal, "x", 6);
+      pin(115.5, -34.75, z, 1.45, 15, steel);
+      pin(107.25, -34.75, z, 2.6, 2.5, metal, "x", 6);
     }
   } else {
     printed(pad, cyan, 102.87, -19, -37, 0, 0).rotation.set(0, 0, 0);
@@ -329,8 +325,13 @@ async function build() {
   box(122.87, 0, -10, 40, 19.9, 40, ink, 1.5);
   box(123, 0, -10, 27, 20, 40.1, red, 1);
   for (let s of [-1, 1]) {
-    box(110, 0, -10 + s * 23.5, 3, 20, 7, ink, 1);
-    for (let y of [-5, 5]) pin(108.4, y, -10 + s * 24, 1.7, 0.5, steel);
+    box(110, 0, -10 + s * (rails ? 23.625 : 23.5), 3, 20, rails ? 7.25 : 7, ink, 1);
+    for (let y of [-5, 5]) pin(108.4, y, -10 + s * (rails ? 24.75 : 24), 1.7, 0.5, steel);
+  }
+  if (rails) {
+    // Local Z points up after the case is turned upright.
+    pin(138, 0, -32, 1.6, 5, ink, "z");
+    pin(138, 25, -34, 1.6, 50, ink, "y");
   }
   pin(101, 0, 0, 7, 4, ink);
   pin(97, 0, 0, 3, 5, metal);
@@ -444,6 +445,10 @@ const originalData = () => [
 function data() {
   const d = originalData();
   if (!rails) return d;
+  d[0][1] = tr(
+    "Left 215.9 mm · Right 204.9 mm. From equal posts shorten only the right by 11 mm. Clamp the frame with a dummy before drilling. Inside post gap about 216 mm in this layout.",
+    "چپ ۲۱۵٫۹ و راست ۲۰۴٫۹ میلی‌متر. از دو ستون هم‌قد فقط ستون راست را ۱۱ میلی‌متر کوتاه کن. فاصله داخلی حدود ۲۱۶ است. اول با ماکت تنظیم کن."
+  );
   d[2] = [
     tr("Axle retainer", "مهار محور"),
     tr(
@@ -482,8 +487,8 @@ function data() {
   d[7] = [
     tr("Upright servo", "سروو عمودی"),
     tr(
-      "Output at the top. A proposed pocket clears the body while the shaft stays 19 mm above the post. Your rough height was 33 mm. Check the case and ears before cutting.",
-      "محور خروجی بالا است. در این طرح با ایجاد شیار، مرکز محور ۱۹ میلی‌متر بالای ستون است. مقدار تخمینی تو ۳۳ میلی‌متر بود. قبل از برش اندازه بگیر.",
+      "Seat the case on the right post with the lower ear flush against its inner edge. Shaft height ≈30 mm. Route the cable clear. Check alignment before cutting and brace the body.",
+      "بدنه روی ستون راست و گوشواره پایین روی لبه داخلی قرار می‌گیرد. ارتفاع محور حدود ۳۰ میلی‌متر است. مسیر سیم را آزاد بگذار و بدنه را مهار کن.",
     ),
   ];
   d[8] = [
@@ -527,7 +532,7 @@ const poses = [
 if (rails) poses[5] = [[-0.6, 0.16, 1], [111, 10, 0], 78];
 if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
 if (rails) poses.push([[1, 0, 0], [0, 0, 0], 310]);
-if (rails) poses[4] = [[-0.66, 0.18, 1], [125, -18, 0], 126];
+if (rails) poses[4] = [[-0.48, 0.23, -1], [125, -18, 0], 108];
 if (rails) poses.push([[-0.65, 0.35, 1], [-118, 0, 0], 82]);
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
@@ -547,7 +552,7 @@ function fit() {
 function showAxis(i) {
   for (const p of groups)
     p.visible =
-      i === 7 ? [4, 12].includes(p.userData.id) : i === 5 ? [5, 7, 8].includes(p.userData.id) : p.userData.id !== 12;
+      i === 7 ? [4, 12].includes(p.userData.id) : i === 5 ? [5, 7, 8].includes(p.userData.id) : i === 4 ? [0, 6, 7].includes(p.userData.id) || (p.userData.id === 8 && p.userData.delta.x > 0) : p.userData.id !== 12;
   for (const m of items)
     if (m.parent.userData.id === 4)
       m.material.emissive.set(i === 7 ? 0x368486 : 0);
@@ -748,14 +753,14 @@ function language() {
   if (rails)
     Object.assign(labels, {
       motion: ["Remove tablet", "خروج تبلت"],
-      sub: ["DIRECT DRIVE / REV 6", "اتصال مستقیم / ۶"],
+      sub: ["DIRECT DRIVE / REV 7", "اتصال مستقیم / ۷"],
       title: ["Centered rails", "ریل‌های محور مرکزی"],
       intro: [
-        "Open Horn to see the center screw and 24 mm arm screw. Check the estimated pocket with the test piece before printing both rails.",
-        "نمای دسته، پیچ مرکزی و پیچ شعاع ۲۴ را نشان می‌دهد. قبل از چاپ ریل‌ها جای دسته را با قطعه آزمایشی بررسی کن.",
+        "Right post 11 mm shorter · 30 mm servo axis and 19 mm bearing axis. Open Motor for the edge mount. Front lips 12 mm, rear lips 18 mm.",
+        "ستون راست ۱۱ میلی‌متر کوتاه‌تر است. ارتفاع محور سروو ۳۰ و یاتاقان ۱۹ است. نمای سروو را ببین. لبه جلو ۱۲ و عقب ۱۸ میلی‌متر.",
       ],
       warning: [
-        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Check the recessed mount before cutting.",
+        "Fit model only. Separate rails transmit twist through the tablet. Use a dummy and keep power off until verified. The axis crosses the tablet center. Dry-fit the cable exit and brace before cutting.",
         "مدل آزمایشی است. گشتاور از تبلت عبور می‌کند. اول با ماکت بدون برق بررسی کن. محور از مرکز تبلت می‌گذرد. قبل از برش جای سروو را بررسی کن.",
       ],
       pdf: ["Fit notes", "راهنمای انگلیسی"],
