@@ -1,8 +1,24 @@
-MADFACT / CENTERED TWO-RAIL HOLDER / REV 8
+MADFACT / CENTERED TWO-RAIL HOLDER / REV 9
 Fit prototype for the bare Galaxy Tab S4 SM-T830. All dimensions in mm.
 Use these two revisions together. Each is 270 long. Print one of each at
 100% scale. Left-bearing includes the axle. No separate steel shaft, shaft
 collar or pinch screw is used. Right-drive bolts to the existing horn.
+
+TWO SMALL TESTS / mm
+Print one of each sample at 100% before ordering the long rails. Use the
+same printer, material, settings and orientation as the final parts where
+possible. For the Rettner pair apply the same 26 degree X then 45 degree Z
+rotation to these standard samples. Keep the pin parallel to the bed.
+Neither sample is installed in the final assembly.
+
+Bearing-check-only.stl (39.32 x 22 x 20) copies the left axle and shoulder.
+Remove support residue. With both bearing set screws backed clear, check
+that the 11.9 pin slides through the nominal 12 bore by hand. Do not force.
+Check for wobble and binding. Try the tap and washer steps below on this
+sample. The washer must capture the pin without rubbing on the housing.
+If the fit fails, resolve sizing or print settings before the full print.
+Horn-check-only.stl (10 x 47 x 20) copies the right mounting pocket.
+Test the center and 24 mm screws with the actual horn as described below.
 
 FIXED POSTS / mm
 Keep both posts in place at their existing equal height. Do not shorten them.

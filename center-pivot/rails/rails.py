@@ -119,6 +119,12 @@ write("Right-drive",right)
 # Optional test print for checking real hardware before committing 270 mm.
 coupon=right^box(a,94,-12,35,ax-11,ax+11)
 write('Horn-check-only',coupon)
+# Copy the actual left interface, preserving the fillet, shoulder, lead and pilot.
+bearing_test=left^box(tip-1,-a,-11,11,ax-11,ax+11)
+assert (bearing_test^bearing).volume()<1e-6
+assert (bearing_test^washer).volume()<1e-6
+assert abs(bearing_test.bounding_box()[3]-tip-39.32)<1e-6
+write('Bearing-check-only',bearing_test)
 # Simulation asset only. Do not print the metal horn.
 horn=horn_shape(face,face+4,0)+drill(12,face+3,face+6.25,0,ax)
 for y in [0,20,24]:

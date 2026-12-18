@@ -4,7 +4,7 @@ const template = await readFile("portrait/index.html", "utf8");
 for (const name of ["portrait", "rails"]) {
   const files =
     name === "rails"
-      ? ["Left-bearing", "Right-drive", "reference-horn"]
+      ? ["Left-bearing", "Right-drive", "reference-horn", "Bearing-check-only", "Horn-check-only"]
       : ["01_bridge", "02_end_hook_print_two", "06_servo_fit_shim"];
   const models = await Promise.all(
     files.map(async (file) =>

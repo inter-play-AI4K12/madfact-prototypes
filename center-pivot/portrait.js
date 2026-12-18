@@ -11,15 +11,16 @@ let lift = 0,
   unlock = 0;
 if (rails) {
   document.title = "MadFACT · Two-rail holder";
-  document.querySelector("header strong").textContent = "MADFACT / 04";
+  document.querySelector("header strong").textContent = "MADFACT / 09";
   $("gap").value = rails ? 195.12 : 193.12;
   $("other").href = "../portrait/";
-  $("zip").href = "MadFACT-rails.zip?v=8";
+  $("zip").href = "MadFACT-rails.zip?v=9";
   $("zip").insertAdjacentHTML(
     "beforebegin",
-    '<a download href="Horn-check-only.stl?v=8" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=8"></a> · <a id="rightFile" download href="Right-drive.stl?v=8"></a><br>',
+    '<a download href="Bearing-check-only.stl?v=9" id="bearingFile"></a><br><a download href="Horn-check-only.stl?v=9" id="checkFile"></a><br><a id="leftFile" download href="Left-bearing.stl?v=9"></a> · <a id="rightFile" download href="Right-drive.stl?v=9"></a><br>',
   );
-  $("pdf").href = "Fit.txt?v=8";
+  $("pdf").href = "Fit.txt?v=9";
+  $("intro").insertAdjacentHTML("afterend", '<p id="testInfo" hidden style="color:#94e3d2;line-height:1.5"></p>');
   $("controls").insertAdjacentHTML(
     "beforebegin",
     '<label style="padding:8px 20px;background:#132535"><span id="motion"></span><output id="phase"></output><input type="range" min="0" max="100" value="0" id="lift"></label>',
@@ -186,7 +187,7 @@ guide(scene, [-113, -19, 0], [-113, -61, 0], true);
 if (!rails) guide(scene, [123, -10, 0], [123, -65, 0]);
 async function build() {
   const loader = new STLLoader();
-  const [bridge, hook, pad] = STL_DATA.map((encoded) =>
+  const [bridge, hook, pad, bearingTest, hornTest] = STL_DATA.map((encoded) =>
     loader.parse(
       Uint8Array.from(atob(encoded), (ch) => ch.charCodeAt(0)).buffer,
     ),
@@ -369,6 +370,9 @@ async function build() {
     }
   }
   if (rails) {
+    group(14, false);
+    printed(bearingTest, cyan, -19.66, -11, -31, 0, 0);
+    printed(hornTest, orange, 5, -23.5, 29, 0, Math.PI);
     group(13, false).visible = active === 7;
     pin(87, 0, 0, 4.2, 1, orange);
     pin(88, 0, 0, 1.7, 1, ink);
@@ -545,6 +549,7 @@ if (rails) poses.push([[0.7, 0.55, 1], [77, 121, 24], 83]);
 if (rails) poses.push([[1, 0, 0], [0, 0, 0], 310]);
 if (rails) poses[4] = [[-0.48, 0.23, -1], [125, -18, 0], 108];
 if (rails) poses.push([[-0.65, 0.35, 1], [-118, 0, 0], 82]);
+if (rails) poses.push([[-1, 0.32, 0.66], [0, 0, 0], 87]);
 function fit() {
   const ratio = canvas.clientWidth / Math.max(1, canvas.clientHeight),
     e = +$("explode").value / 100;
@@ -563,6 +568,7 @@ function fit() {
 function showAxis(i) {
   for (const p of groups)
     p.visible =
+      i === 9 ? p.userData.id === 14 : p.userData.id === 14 ? false :
       i === 7 ? [4, 13].includes(p.userData.id) : i === 5 ? [5, 7, 8].includes(p.userData.id) : i === 4 ? [0, 6, 7].includes(p.userData.id) || (p.userData.id === 8 && p.userData.delta.x > 0) : p.userData.id !== 13;
   for (const m of items)
     if (m.parent.userData.id === 4)
@@ -571,6 +577,14 @@ function showAxis(i) {
 function pose(i) {
   if (rails) {
     showAxis(i);
+    $("testInfo").hidden = i !== 9;
+    if (i === 9) {
+      $("tilt").value = $("explode").value = $("lift").value = 0;
+      $("testInfo").textContent = tr(
+        "Teal · 11.9 mm pin for the 12 mm bore. Orange · horn pocket and screw holes. Print both at 100% before the long rails.",
+        "فیروزه‌ای · محور ۱۱٫۹ برای سوراخ ۱۲ میلی‌متری. نارنجی · جای دسته و پیچ‌ها. قبل از ریل‌ها هر دو را با مقیاس ۱۰۰٪ چاپ کن."
+      );
+    }
     if (i === 5 && active !== 5) {
       $("tilt").value = 0;
       $("explode").value = 50;
@@ -763,15 +777,16 @@ function language() {
   if (rails) {
     labels.measured = ["Photo ≈180 mm", "عکس ≈۱۸۰ میلی‌متر"];
     labels.nominal = ["Center bearing", "مرکز یاتاقان"];
+    labels.bearingFile = ["Bearing fit test STL", "آزمون محور یاتاقان"];
     labels.checkFile = ["Horn fit test STL", "آزمون جای دسته"];
     labels.leftFile = ["Left STL", "ریل چپ"];
     labels.rightFile = ["Right STL", "ریل راست"];
   }
-  labels.other = rails ? ["Bridge V1", "پل قبلی"] : ["Two rails V2", "دو ریل"];
+  labels.other = rails ? ["Bridge V1", "پل قبلی"] : ["Two rails Rev 9", "دو ریل"];
   if (rails)
     Object.assign(labels, {
       motion: ["Remove tablet", "خروج تبلت"],
-      sub: ["DIRECT DRIVE / REV 8", "اتصال مستقیم / ۸"],
+      sub: ["DIRECT DRIVE / REV 9", "اتصال مستقیم / ۹"],
       title: ["Centered rails", "ریل‌های محور مرکزی"],
       intro: [
         "Two fixed posts · ≈203 mm inside gap. The 11 mm wood spacer raises the bearing axis to 30 mm. Open Bearing and drag Explode.",
@@ -795,7 +810,7 @@ function language() {
         "Bearing",
         "Motor",
         "Horn",
-        ...(rails ? ["Clamp", "Axis", "Retainer"] : []),
+        ...(rails ? ["Clamp", "Axis", "Retainer", "Fit tests"] : []),
       ],
       [
         "کلی",
@@ -804,7 +819,7 @@ function language() {
         "یاتاقان",
         "سروو",
         "دسته",
-        ...(rails ? ["بست", "محور", "واشر"] : []),
+        ...(rails ? ["بست", "محور", "واشر", "آزمون‌ها"] : []),
       ],
     ),
     (i) => {
@@ -857,7 +872,7 @@ if (rails) {
   for (const name of ["tilt", "explode"])
     $(name).oninput = () => {
       $("lift").value = 0;
-      if (active === 7 && name === "explode") pose(0);
+      if (active === 9 || (active === 7 && name === "explode")) pose(0);
       update();
     };
 }
@@ -876,7 +891,7 @@ canvas.onclick = (e) => {
     ),
     camera,
   );
-  if (active === 7) return;
+  if (active === 7 || active === 9) return;
   const hit = ray.intersectObjects(
     items.filter((m) => m.parent.visible),
     false,
